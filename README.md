@@ -1,4 +1,4 @@
-﻿# Elevate Workforce Solutions â€” JobSeeker_Suyal
+﻿# Elevate Workforce Solutions JobSeeker_Suyal
 
 An ASP.NET Core MVC job portal built for the Unit 22 Application Development assignment.
 The application connects job seekers with hiring companies and gives administrators the tools
@@ -11,33 +11,6 @@ to moderate accounts and vacancies.
 - **Tests:** xUnit with EF Core InMemory and a fake file-storage service
 
 ---
-
-## 1. Solution layout
-
-```
-Application Development/
-â”œâ”€â”€ JobSeeker_Suyal.slnx              Solution containing both projects
-â”œâ”€â”€ JobSeeker_Suyal/                  ASP.NET Core MVC web application
-â”‚   â”œâ”€â”€ Controllers/                  Home, Account, Jobs, Applications, Dashboard, Admin
-â”‚   â”œâ”€â”€ Models/
-â”‚   â”‚   â”œâ”€â”€ Entities/                 User hierarchy, Job, JobApplication, Category
-â”‚   â”‚   â”œâ”€â”€ Enums/                    JobType, ApplicationStatus, RoleNames
-â”‚   â”‚   â”œâ”€â”€ Common/                   PaginatedList, JobQuery, ApplicationResult
-â”‚   â”‚   â””â”€â”€ ViewModels/               Screen-specific models
-â”‚   â”œâ”€â”€ Data/
-â”‚   â”‚   â”œâ”€â”€ AppDbContext.cs           EF Core context and entity configuration
-â”‚   â”‚   â”œâ”€â”€ DbSeeder.cs               Roles, demo accounts, jobs and applications
-â”‚   â”‚   â”œâ”€â”€ Migrations/               Code-first migration
-â”‚   â”‚   â””â”€â”€ Repositories/             IJobRepository, IApplicationRepository, ICategoryRepository
-â”‚   â”œâ”€â”€ Services/                     Business rules and file storage abstraction
-â”‚   â”œâ”€â”€ Helpers/                      Display extensions, SVG icons, safe text rendering
-â”‚   â”œâ”€â”€ Views/                        Razor views and shared partials
-â”‚   â”œâ”€â”€ wwwroot/css/site.css          Complete responsive design system
-â”‚   â”œâ”€â”€ wwwroot/js/site.js            Progressive enhancement only
-â”‚   â””â”€â”€ App_Data/cvs/                 Private CV storage (outside wwwroot)
-â”œâ”€â”€ JobSeeker_Suyal.Tests/            xUnit test project (24 tests)
-â””â”€â”€ docs/DESIGN.md                    Software design document and UML diagrams
-```
 
 ---
 
@@ -260,16 +233,6 @@ Last run: **30 passed, 0 failed** (includes Khalti posting-payment/quota tests).
 **Configure (Khalti sandbox):**
 1. Get a sandbox merchant secret key from Khalti's test merchant dashboard (sandbox).
 2. Set it in `JobSeeker_Suyal/appsettings.json` (or `appsettings.Development.json` / user-secrets):
-
-```json
-"Khalti": {
-  "SecretKey": "<your_test_secret_key>",
-  "BaseUrl": "https://dev.khalti.com/api/v2/",
-  "WebsiteUrl": "http://localhost:5208/",
-  "PostingFeePaisa": 1,
-  "FreeJobPosts": 3
-}
-```
 
 Notes:
 - Use the **secret key** (server-side) for the `Authorization: Key <secret_key>` header; do not expose it in client-side code.
