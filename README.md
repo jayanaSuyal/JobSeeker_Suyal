@@ -234,16 +234,6 @@ Last run: **30 passed, 0 failed** (includes Khalti posting-payment/quota tests).
 1. Get a sandbox merchant secret key from Khalti's test merchant dashboard (sandbox).
 2. Set it in `JobSeeker_Suyal/appsettings.json` (or `appsettings.Development.json` / user-secrets):
 
-```json
-"Khalti": {
-  "SecretKey": "<your_test_secret_key>",
-  "BaseUrl": "https://dev.khalti.com/api/v2/",
-  "WebsiteUrl": "http://localhost:5208/",
-  "PostingFeePaisa": 1,
-  "FreeJobPosts": 3
-}
-```
-
 Notes:
 - Use the **secret key** (server-side) for the `Authorization: Key <secret_key>` header; do not expose it in client-side code.
 - `WebsiteUrl` must be a valid URL; for local testing `http://localhost:5208/` is fine.
