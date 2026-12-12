@@ -1,0 +1,57 @@
+@model Contact
+@{
+    ViewData["Title"] = "Edit Message";
+}
+
+<section class="page-hero" style="padding:1.75rem 0">
+    <div class="container-fy">
+        <nav class="crumbs" aria-label="Breadcrumb"><a asp-controller="Home" asp-action="Index">Home</a> / <a asp-controller="ContactUs" asp-action="Index">Inbox</a> / Edit</nav>
+        <h1>Edit Message</h1>
+        <p>Fix a typo or add a note to the customer&rsquo;s enquiry.</p>
+    </div>
+</section>
+
+<section class="section" style="padding-top:2rem">
+    <div class="container-fy">
+        <div class="form-shell wide">
+            <div class="form-card">
+                <form asp-action="Edit" method="post">
+                    <div asp-validation-summary="ModelOnly" class="validation-summary" role="alert"></div>
+                    <input type="hidden" asp-for="Id" />
+
+                    <div class="field-grid">
+                        <div class="field">
+                            <label asp-for="Name" class="form-label">Name</label>
+                            <input asp-for="Name" class="form-control" maxlength="80" autofocus />
+                            <span asp-validation-for="Name"></span>
+                        </div>
+                        <div class="field">
+                            <label asp-for="PhoneNumber" class="form-label">Phone</label>
+                            <input asp-for="PhoneNumber" class="form-control" maxlength="20" inputmode="numeric" />
+                            <span asp-validation-for="PhoneNumber"></span>
+                        </div>
+                        <div class="field full">
+                            <label asp-for="Email" class="form-label">Email</label>
+                            <input asp-for="Email" class="form-control" type="email" maxlength="120" />
+                            <span asp-validation-for="Email"></span>
+                        </div>
+                        <div class="field full">
+                            <label asp-for="Remarks" class="form-label">Remarks</label>
+                            <textarea asp-for="Remarks" class="form-control" rows="4" maxlength="1000"></textarea>
+                            <span asp-validation-for="Remarks"></span>
+                        </div>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-brand btn-lg">Save Changes</button>
+                        <a class="btn btn-ghost" asp-action="Index">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

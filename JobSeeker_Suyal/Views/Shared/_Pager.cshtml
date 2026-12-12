@@ -1,0 +1,52 @@
+@model PaginationViewModel
+@{
+    var route = Model.RouteValues
+        .Where(pair => pair.Value is not null)
+        .ToDictionary(pair => pair.Key, pair => pair.Value!);
+
+    Dictionary<string, string> WithPage(int page)
+    {
+        var copy = new Dictionary<string, string>(route) { ["page"] = page.ToString() };
+        return copy;
+    }
+}
+@if (Model.TotalPages > 1)
+{
+    <nav class="pager" aria-label="Pagination">
+        <a class="pager__link @(Model.HasPreviousPage ? "" : "is-disabled")"
+           asp-action="@Model.Action"
+           asp-controller="@Model.Controller"
+           asp-all-route-data="@WithPage(Model.PageIndex - 1)"
+           aria-label="Previous page">
+            @SvgIcons.Icon("arrow-left", "icon--sm")
+        </a>
+
+        @foreach (var pageNumber in Model.Pages)
+        {
+            if (pageNumber is null)
+            {
+                <span class="pager__ellipsis">…</span>
+            }
+            else if (pageNumber == Model.PageIndex)
+            {
+                <span class="pager__link is-current" aria-current="page">@pageNumber</span>
+            }
+            else
+            {
+                <a class="pager__link"
+                   asp-action="@Model.Action"
+                   asp-controller="@Model.Controller"
+                   asp-all-route-data="@WithPage(pageNumber.Value)">@pageNumber</a>
+            }
+        }
+
+        <a class="pager__link @(Model.HasNextPage ? "" : "is-disabled")"
+           asp-action="@Model.Action"
+           asp-controller="@Model.Controller"
+           asp-all-route-data="@WithPage(Model.PageIndex + 1)"
+           aria-label="Next page">
+            @SvgIcons.Icon("arrow-right", "icon--sm")
+        </a>
+    </nav>
+    <p class="pager__summary">Page @Model.PageIndex of @Model.TotalPages · @Model.TotalCount result@(Model.TotalCount == 1 ? "" : "s")</p>
+}

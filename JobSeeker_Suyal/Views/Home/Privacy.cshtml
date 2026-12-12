@@ -1,0 +1,49 @@
+﻿@{
+    ViewData["Title"] = "Privacy notice";
+}
+
+<section class="page-hero page-hero--compact">
+    <div class="container page-hero__inner">
+        <ol class="breadcrumb">
+            <li><a asp-controller="Home" asp-action="Index">Home</a></li>
+            <li>Privacy</li>
+        </ol>
+        <span class="eyebrow">Your data</span>
+        <h1>Privacy notice</h1>
+        <p>What Elevate collects, why we collect it, and the choices you have. Last updated @DateTime.Now.ToString("MMMM yyyy").</p>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container container--narrow">
+        <div class="detail-card prose">
+            <h2 style="font-size: 1.4rem;">1. Information we hold</h2>
+            <p>When you create an account we store your name, email address and password (as a one-way hash managed by ASP.NET Core Identity). Job seeker accounts may also store a headline, skills and a short bio. Company accounts store the company name, location, website and description.</p>
+
+            <h2 style="font-size: 1.4rem;">2. CVs and applications</h2>
+            <p>A CV you attach to an application is stored on the server outside the public web root. It can only be downloaded by you, by the company that owns the vacancy, or by a portal administrator. We keep the original file name for your reference and a randomly generated name on disk.</p>
+
+            <h2 style="font-size: 1.4rem;">3. How we use your information</h2>
+            <ul>
+                <li>To authenticate you and keep your account secure.</li>
+                <li>To show your applications to you and to the relevant employer.</li>
+                <li>To let administrators moderate accounts and vacancies.</li>
+                <li>To send essential service messages about your account.</li>
+            </ul>
+
+            <h2 style="font-size: 1.4rem;">4. What we do not do</h2>
+            <p>We do not sell personal data, and we do not share your CV with companies you have not applied to. We do not use advertising trackers on this site.</p>
+
+            <h2 style="font-size: 1.4rem;">5. Retention and deletion</h2>
+            <p>Applications remain available while your account is active so that you and the employer can refer back to them. If a vacancy is deleted, its applications and CV files are removed with it. Administrators can deactivate an account, which immediately blocks sign-in.</p>
+
+            <h2 style="font-size: 1.4rem;">6. Your choices</h2>
+            <p>You can update your profile details from your dashboard, withdraw an application that has not been accepted, and ask an administrator to deactivate your account. For any privacy question, <a asp-controller="Home" asp-action="Contact">contact our team</a>.</p>
+
+            <div class="inline-note mt-3">
+                @SvgIcons.Icon("shield")
+                <span>This notice describes the behaviour of the Elevate demonstration application built for the Unit 22 assignment.</span>
+            </div>
+        </div>
+    </div>
+</section>

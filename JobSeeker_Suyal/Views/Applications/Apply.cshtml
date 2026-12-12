@@ -1,0 +1,117 @@
+@model ApplyPageViewModel
+@{
+    ViewData["Title"] = "Apply";
+    var job = Model.Job;
+    var companyName = job.Company?.GetDisplayName() ?? "Hiring company";
+}
+
+<div class="detail-page">
+    <div class="container">
+        <ol class="breadcrumb breadcrumb--dark" aria-label="Breadcrumb">
+            <li><a asp-controller="Jobs" asp-action="Index">Find jobs</a></li>
+            <li><a asp-controller="Jobs" asp-action="Details" asp-route-id="@job.Id">@job.Title.Truncate(42)</a></li>
+            <li>Apply</li>
+        </ol>
+
+        <div class="detail-grid">
+            <div>
+                <div class="form-card">
+                    <div class="auth-head" style="margin-bottom: 24px;">
+                        <span class="eyebrow" style="margin-bottom: 10px;">Application</span>
+                        <h1 style="font-family: var(--font-serif); font-weight: 500; font-size: 1.9rem;">Apply for @job.Title</h1>
+                        <p>at @companyName · @job.Location</p>
+                    </div>
+
+                    <form asp-controller="Applications" asp-action="Apply" method="post" enctype="multipart/form-data" novalidate>
+                        <input type="hidden" name="JobId" value="@job.Id" />
+                        <div asp-validation-summary="ModelOnly" class="validation-summary-errors"></div>
+
+                        <div class="form-section">
+                            <div class="form-section__head">
+                                <h2>Your cover note</h2>
+                                <p>A few specific sentences beat a generic paragraph. Tell them why this role, and what you bring.</p>
+                            </div>
+
+                            <div class="field">
+                                <label for="coverNote">Cover note <span class="muted">(optional, up to 1000 characters)</span></label>
+                                <textarea id="coverNote" name="CoverNote" class="textarea" rows="7" maxlength="1000" placeholder="I am interested in this role because…">@Model.Form.CoverNote</textarea>
+                                @Html.ValidationMessage("CoverNote", null, new { @class = "field-error" })
+                            </div>
+                        </div>
+
+                        <div class="form-section">
+                            <div class="form-section__head">
+                                <h2>Attach your CV</h2>
+                                <p>PDF only, maximum 2 MB. The file is stored privately and shared only with this employer.</p>
+                            </div>
+
+                            <label class="file-drop" for="cvFile">
+                                <span class="file-drop__icon">@SvgIcons.Icon("document", "icon--lg")</span>
+                                <span class="file-drop__body">
+                                    <strong>Choose a PDF file</strong>
+                                    <span data-file-name>No file selected yet</span>
+                                    <input id="cvFile" name="Cv" type="file" accept="application/pdf,.pdf" />
+                                </span>
+                            </label>
+                            @Html.ValidationMessage("Cv", null, new { @class = "field-error" })
+
+                            <div class="inline-note mt-2">
+                                @SvgIcons.Icon("shield")
+                                <span>We check the file itself, not just its extension. Renaming another file type will be rejected.</span>
+                            </div>
+                        </div>
+
+                        <div class="form-actions">
+                            <button type="submit" class="btn btn--primary btn--lg">
+                                @SvgIcons.Icon("check", "icon--sm")
+                                Submit application
+                            </button>
+                            <a class="btn btn--ghost" asp-controller="Jobs" asp-action="Details" asp-route-id="@job.Id">Back to vacancy</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <aside class="detail-side">
+                <div class="side-card">
+                    <h2>The vacancy</h2>
+                    <div class="company-card">
+                        <div class="company-card__head">
+                            <span class="company-logo company-logo--t@(companyName.AvatarTone())" aria-hidden="true">@companyName.Initials()</span>
+                            <div>
+                                <strong>@job.Title</strong>
+                                <span>@companyName</span>
+                            </div>
+                        </div>
+                        <ul class="company-card__list">
+                            <li>@SvgIcons.Icon("pin") @job.Location</li>
+                            <li>@SvgIcons.Icon("briefcase") @job.JobType.JobTypeLabel()</li>
+                            <li>@SvgIcons.Icon("money") @job.SalarySummary()</li>
+                            <li>@SvgIcons.Icon("clock") @job.DeadlineLabel()</li>
+                        </ul>
+                        <a class="btn btn--outline btn--block btn--sm" asp-controller="Jobs" asp-action="Details" asp-route-id="@job.Id">
+                            Read the full advert
+                        </a>
+                    </div>
+                </div>
+
+                <div class="side-card">
+                    <h2>Before you send</h2>
+                    <div class="prose" style="font-size: 0.85rem;">
+                        <ul>
+                            <li>Check that your CV is the version you want this employer to see.</li>
+                            <li>Make sure your email address is one you check regularly.</li>
+                            <li>You can withdraw before a decision is made, but not after acceptance.</li>
+                        </ul>
+                    </div>
+                </div>
+            </aside>
+        </div>
+    </div>
+</div>
+
+<div style="height: 84px;"></div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

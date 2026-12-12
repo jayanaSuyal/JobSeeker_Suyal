@@ -1,0 +1,44 @@
+@model Job
+@{
+    ViewData["Title"] = "Delete vacancy";
+    var applicationCount = Model.Applications?.Count ?? 0;
+}
+
+<section class="section">
+    <div class="container container--narrow">
+        <ol class="breadcrumb breadcrumb--dark" aria-label="Breadcrumb">
+            <li><a asp-controller="Jobs" asp-action="MyJobs">My vacancies</a></li>
+            <li>Delete</li>
+        </ol>
+
+        <div class="danger-card">
+            <span class="danger-card__icon">@SvgIcons.Icon("trash", "icon--lg")</span>
+            <h1>Delete “@Model.Title”?</h1>
+            <p>
+                This permanently removes the vacancy, along with every application and uploaded CV
+                attached to it. This action cannot be undone.
+            </p>
+
+            <div class="inline-note inline-note--danger mt-3">
+                @SvgIcons.Icon("alert")
+                <span>If you only want to stop accepting applications, <a asp-controller="Jobs" asp-action="Edit" asp-route-id="@Model.Id">edit the vacancy</a> and uncheck “Publish this vacancy now” instead.</span>
+            </div>
+
+            <div class="job-meta mt-3">
+                <span class="job-meta__item">@SvgIcons.Icon("grid") @(Model.Category?.Name ?? "Uncategorised")</span>
+                <span class="job-meta__item">@SvgIcons.Icon("pin") @Model.Location</span>
+                <span class="job-meta__item">@SvgIcons.Icon("clock") @Model.Deadline.ToString("dd MMM yyyy")</span>
+            </div>
+
+            <form asp-controller="Jobs" asp-action="Delete" asp-route-id="@Model.Id" method="post" class="form-actions" data-confirm="Delete this vacancy and all of its applications?">
+                <button type="submit" class="btn btn--danger">
+                    @SvgIcons.Icon("trash", "icon--sm")
+                    Yes, delete permanently
+                </button>
+                <a class="btn btn--outline" asp-controller="Jobs" asp-action="MyJobs">Keep this vacancy</a>
+            </form>
+        </div>
+    </div>
+</section>
+
+<div style="height: 60px;"></div>

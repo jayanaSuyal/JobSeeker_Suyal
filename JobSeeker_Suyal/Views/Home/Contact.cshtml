@@ -1,0 +1,136 @@
+@model ContactViewModel
+@{
+    ViewData["Title"] = "Contact";
+}
+
+<section class="page-hero page-hero--compact">
+    <div class="container page-hero__inner">
+        <ol class="breadcrumb">
+            <li><a asp-controller="Home" asp-action="Index">Home</a></li>
+            <li>Contact</li>
+        </ol>
+        <span class="eyebrow">Talk to a person</span>
+        <h1>How can we help?</h1>
+        <p>Questions about an application, a vacancy or your account? Send a short note and we will reply within one working day.</p>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container">
+        <div class="contact-grid">
+            <div class="form-card">
+                <div class="form-section__head">
+                    <h2>Send us a message</h2>
+                    <p>We read every enquiry ourselves — no ticket robots.</p>
+                </div>
+
+                <form asp-controller="Home" asp-action="Contact" method="post" novalidate>
+                    <div asp-validation-summary="ModelOnly" class="validation-summary-errors"></div>
+
+                    <div class="form-grid">
+                        <div class="field">
+                            <label asp-for="Name">Your name <span class="req">*</span></label>
+                            <input asp-for="Name" class="input" autocomplete="name" placeholder="e.g. Sita Rai" />
+                            <span asp-validation-for="Name" class="field-error"></span>
+                        </div>
+
+                        <div class="field">
+                            <label asp-for="Email">Email address <span class="req">*</span></label>
+                            <input asp-for="Email" class="input" type="email" autocomplete="email" placeholder="you@@example.com" />
+                            <span asp-validation-for="Email" class="field-error"></span>
+                        </div>
+
+                        <div class="field field--full">
+                            <label asp-for="Subject">Subject <span class="req">*</span></label>
+                            <select asp-for="Subject" class="select">
+                                <option value="General enquiry">General enquiry</option>
+                                <option value="Help with my application">Help with my application</option>
+                                <option value="Employer account">Employer account</option>
+                                <option value="Report a vacancy">Report a vacancy</option>
+                                <option value="Partnership">Partnership</option>
+                            </select>
+                            <span asp-validation-for="Subject" class="field-error"></span>
+                        </div>
+
+                        <div class="field field--full">
+                            <label asp-for="Message">Message <span class="req">*</span></label>
+                            <textarea asp-for="Message" class="textarea" rows="6" placeholder="Tell us what you need help with."></textarea>
+                            <span asp-validation-for="Message" class="field-error"></span>
+                        </div>
+                    </div>
+
+                    <div class="inline-note mt-3">
+                        @SvgIcons.Icon("lock")
+                        <span>We only use your details to reply to this enquiry. See our <a asp-controller="Home" asp-action="Privacy">privacy notice</a>.</span>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn--primary">
+                            @SvgIcons.Icon("mail", "icon--sm")
+                            Send message
+                        </button>
+                        <a class="btn btn--ghost" asp-controller="Home" asp-action="Index">Cancel</a>
+                    </div>
+                </form>
+            </div>
+
+            <div class="stack stack--lg">
+                <div class="contact-card">
+                    <h2 style="font-size: 1.05rem; margin-bottom: 16px;">Reach us directly</h2>
+                    <div class="contact-list">
+                        <div class="contact-item">
+                            <span class="contact-item__icon">@SvgIcons.Icon("pin")</span>
+                            <div>
+                                <strong>Office</strong>
+                                <span>Jhamsikhel, Lalitpur<br />Kathmandu Valley, Nepal</span>
+                            </div>
+                        </div>
+                        <div class="contact-item">
+                            <span class="contact-item__icon">@SvgIcons.Icon("mail")</span>
+                            <div>
+                                <strong>General enquiries</strong>
+                                <a href="mailto:hello@elevate.test">hello@elevate.test</a>
+                            </div>
+                        </div>
+                        <div class="contact-item">
+                            <span class="contact-item__icon">@SvgIcons.Icon("phone")</span>
+                            <div>
+                                <strong>Phone</strong>
+                                <a href="tel:+97715550142">+977 1 555 0142</a>
+                            </div>
+                        </div>
+                        <div class="contact-item">
+                            <span class="contact-item__icon">@SvgIcons.Icon("clock")</span>
+                            <div>
+                                <strong>Opening hours</strong>
+                                <span>Sunday to Friday, 9:00 – 17:30 NPT</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="contact-card">
+                    <h2 style="font-size: 1.05rem; margin-bottom: 16px;">Common questions</h2>
+                    <div class="faq">
+                        <details open>
+                            <summary>Is Elevate free for job seekers?</summary>
+                            <p>Yes. Creating a profile, applying and tracking applications costs nothing.</p>
+                        </details>
+                        <details>
+                            <summary>How do I know a vacancy is still open?</summary>
+                            <p>Listings close automatically when their deadline passes. Closed roles are hidden from public search.</p>
+                        </details>
+                        <details>
+                            <summary>Can I update my CV after applying?</summary>
+                            <p>Each application keeps the CV you attached at the time. For a different version, ask the employer to withdraw and reapply where possible.</p>
+                        </details>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

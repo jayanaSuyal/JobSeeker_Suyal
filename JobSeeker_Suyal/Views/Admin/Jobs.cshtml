@@ -1,0 +1,130 @@
+@model AdminJobsViewModel
+@{
+    ViewData["Title"] = "Vacancy moderation";
+    var route = new Dictionary<string, string?>();
+    if (!string.IsNullOrWhiteSpace(Model.Search)) route["search"] = Model.Search;
+    var pagination = PaginationViewModel.From(Model.Jobs, "Jobs", "Admin", route);
+}
+
+<section class="page-hero page-hero--compact">
+    <div class="container page-hero__inner">
+        <ol class="breadcrumb">
+            <li><a asp-controller="Dashboard" asp-action="Admin">Admin overview</a></li>
+            <li>Vacancies</li>
+        </ol>
+        <div class="row-between">
+            <div>
+                <span class="eyebrow">Vacancy moderation</span>
+                <h1>Every vacancy on the platform</h1>
+                <p>Close a listing that breaks the rules, reopen one by mistake, or remove it entirely with its applications.</p>
+            </div>
+            <a class="btn btn--outline" asp-controller="Admin" asp-action="Users">
+                @SvgIcons.Icon("users", "icon--sm")
+                Manage people
+            </a>
+        </div>
+    </div>
+</section>
+
+<section class="section section--tight">
+    <div class="container">
+        <form class="toolbar" asp-controller="Admin" asp-action="Jobs" method="get" role="search">
+            <div class="toolbar__search">
+                @SvgIcons.Icon("search")
+                <input type="search" name="search" value="@Model.Search" placeholder="Search vacancies by title, description or location" aria-label="Search vacancies" />
+            </div>
+            <div class="toolbar__group">
+                <button type="submit" class="btn btn--primary btn--sm">Search</button>
+                @if (!string.IsNullOrWhiteSpace(Model.Search))
+                {
+                    <a class="btn btn--ghost btn--sm" asp-controller="Admin" asp-action="Jobs">Clear</a>
+                }
+            </div>
+            <span class="toolbar__count">@Model.Jobs.TotalCount vacanc@(Model.Jobs.TotalCount == 1 ? "y" : "ies")</span>
+        </form>
+
+        @if (Model.Jobs.Count == 0)
+        {
+            <div class="empty-state">
+                <span class="empty-state__icon">@SvgIcons.Icon("briefcase")</span>
+                <h2>No vacancies match that search</h2>
+                <p>Try a different title, description keyword or location.</p>
+                <a class="btn btn--primary" asp-controller="Admin" asp-action="Jobs">Show every vacancy</a>
+            </div>
+        }
+        else
+        {
+            <div class="panel">
+                <div class="table-wrap">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Vacancy</th>
+                                <th>Company</th>
+                                <th>Status</th>
+                                <th>Deadline</th>
+                                <th>Applications</th>
+                                <th class="text-right">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var job in Model.Jobs)
+                            {
+                                var companyName = job.Company?.GetDisplayName() ?? "Unknown company";
+                                <tr>
+                                    <td>
+                                        <div class="table-user">
+                                            <span class="company-logo company-logo--sm company-logo--t@(job.Title.AvatarTone())" aria-hidden="true">@job.Title.Initials()</span>
+                                            <div>
+                                                <strong><a asp-controller="Jobs" asp-action="Details" asp-route-id="@job.Id">@job.Title</a></strong>
+                                                <span>@job.Location · @job.JobType.JobTypeLabel()</span>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <span>@companyName</span>
+                                        <span class="muted" style="display:block; font-size:0.74rem;">@(job.Category?.Name ?? "Uncategorised")</span>
+                                    </td>
+                                    <td>
+                                        @if (job.IsOpen)
+                                        {
+                                            <span class="badge badge--open">Open</span>
+                                        }
+                                        else if (job.IsExpired)
+                                        {
+                                            <span class="badge badge--closed">Expired</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge badge--closed">Closed</span>
+                                        }
+                                    </td>
+                                    <td class="muted">@job.Deadline.ToString("dd MMM yyyy")</td>
+                                    <td class="muted">@(job.Applications?.Count ?? 0)</td>
+                                    <td class="text-right">
+                                        <div class="btn-group" style="justify-content:flex-end;">
+                                            <form asp-controller="Admin" asp-action="ToggleJob" asp-route-id="@job.Id" method="post"
+                                                  data-confirm="@(job.IsActive ? "Close this vacancy? It will disappear from public search." : "Reopen this vacancy?")">
+                                                <button type="submit" class="btn btn--outline btn--sm">
+                                                    @(job.IsActive ? "Close" : "Reopen")
+                                                </button>
+                                            </form>
+                                            <form asp-controller="Admin" asp-action="DeleteJob" asp-route-id="@job.Id" method="post"
+                                                  data-confirm="Permanently delete this vacancy, its applications and uploaded CVs?">
+                                                <button type="submit" class="btn btn--ghost btn--sm">Delete</button>
+                                            </form>
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <partial name="_Pager" model="pagination" />
+        }
+    </div>
+</section>
+
+<div style="height: 60px;"></div>

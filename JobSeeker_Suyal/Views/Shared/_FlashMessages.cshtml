@@ -1,0 +1,34 @@
+@{
+    var success = TempData["Success"] as string;
+    var error = TempData["Error"] as string;
+    var info = TempData["Info"] as string;
+}
+@if (!string.IsNullOrWhiteSpace(success) || !string.IsNullOrWhiteSpace(error) || !string.IsNullOrWhiteSpace(info))
+{
+    <div class="flash-wrap">
+        @if (!string.IsNullOrWhiteSpace(success))
+        {
+            <div class="flash flash--success" role="status">
+                @SvgIcons.Icon("check-circle")
+                <span>@success</span>
+                <button type="button" class="flash__close" data-dismiss aria-label="Dismiss">@SvgIcons.Icon("close", "icon--sm")</button>
+            </div>
+        }
+        @if (!string.IsNullOrWhiteSpace(error))
+        {
+            <div class="flash flash--error" role="alert">
+                @SvgIcons.Icon("alert")
+                <span>@error</span>
+                <button type="button" class="flash__close" data-dismiss aria-label="Dismiss">@SvgIcons.Icon("close", "icon--sm")</button>
+            </div>
+        }
+        @if (!string.IsNullOrWhiteSpace(info))
+        {
+            <div class="flash flash--info" role="status">
+                @SvgIcons.Icon("info")
+                <span>@info</span>
+                <button type="button" class="flash__close" data-dismiss aria-label="Dismiss">@SvgIcons.Icon("close", "icon--sm")</button>
+            </div>
+        }
+    </div>
+}

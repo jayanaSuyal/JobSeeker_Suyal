@@ -1,0 +1,146 @@
+﻿@model JobFormPageViewModel
+@{
+    var form = Model.Form;
+    var submitLabel = Model.IsEdit ? "Save changes" : (Model.RequiresPayment ? $"Pay with Khalti (Rs {(Model.PaymentAmountPaisa / 100.0):0.##}) & publish" : "Publish vacancy");
+}
+
+<form asp-controller="Jobs"
+      asp-action="@(Model.IsEdit ? "Edit" : "Create")"
+      asp-route-id="@(Model.IsEdit ? Model.JobId : 0)"
+      method="post"
+      novalidate>
+    <div asp-validation-summary="ModelOnly" class="validation-summary-errors"></div>
+
+    @if (!Model.IsEdit)
+    {
+        if (Model.RequiresPayment)
+        {
+            <div class="inline-note" style="margin-bottom: 20px; border-color: rgba(228,162,60,0.45); background: rgba(228,162,60,0.08);">
+                @SvgIcons.Icon("info")
+                <span>
+                    <strong>Payment required for this posting.</strong>
+                    You have used your @Model.FreeJobPosts free job posts (@Model.PostedCount posted so far).
+                    Pay <strong>Rs @(Model.PaymentAmountPaisa / 100.0m)</strong> ( @Model.PaymentAmountPaisa paisa ) via Khalti to publish this vacancy.
+                    The vacancy will be published only after payment is verified.
+                </span>
+            </div>
+        }
+        else
+        {
+            <div class="inline-note" style="margin-bottom: 20px;">
+                @SvgIcons.Icon("info")
+                <span>You have <strong>@Model.FreePostsRemaining</strong> free job post@(Model.FreePostsRemaining == 1 ? "" : "s") remaining (first @Model.FreeJobPosts are free). After that, posting costs Rs @(Model.PaymentAmountPaisa / 100.0m) via Khalti.</span>
+            </div>
+        }
+    }
+
+    <div class="form-section">
+        <div class="form-section__head">
+            <h2>The essentials</h2>
+            <p>A clear title and category help the right people find this role.</p>
+        </div>
+
+        <div class="form-grid">
+            <div class="field field--full">
+                <label for="jobTitle">Job title <span class="req">*</span></label>
+                <input id="jobTitle" name="Title" value="@form.Title" class="input" placeholder="e.g. Senior .NET Developer" maxlength="120" />
+                @Html.ValidationMessage("Title", null, new { @class = "field-error" })
+            </div>
+
+            <div class="field">
+                <label for="jobCategory">Category <span class="req">*</span></label>
+                <select id="jobCategory" name="CategoryId" class="select">
+                    <option value="">Choose a category</option>
+                    @foreach (var category in Model.Categories)
+                    {
+                        <option value="@category.Id" selected="@(form.CategoryId == category.Id)">@category.Name</option>
+                    }
+                </select>
+                @Html.ValidationMessage("CategoryId", null, new { @class = "field-error" })
+            </div>
+
+            <div class="field">
+                <label for="jobType">Employment type <span class="req">*</span></label>
+                <select id="jobType" name="JobType" class="select">
+                    @foreach (var type in Enum.GetValues<JobType>())
+                    {
+                        <option value="@type" selected="@(form.JobType == type)">@type.JobTypeLabel()</option>
+                    }
+                </select>
+                @Html.ValidationMessage("JobType", null, new { @class = "field-error" })
+            </div>
+
+            <div class="field">
+                <label for="jobLocation">Location <span class="req">*</span></label>
+                <input id="jobLocation" name="Location" value="@form.Location" class="input" placeholder="e.g. Kathmandu or Remote" maxlength="100" />
+                @Html.ValidationMessage("Location", null, new { @class = "field-error" })
+            </div>
+
+            <div class="field">
+                <label for="jobDeadline">Application deadline <span class="req">*</span></label>
+                <input id="jobDeadline" name="Deadline" value="@form.Deadline.ToString("yyyy-MM-dd")" class="input" type="date" />
+                @Html.ValidationMessage("Deadline", null, new { @class = "field-error" })
+            </div>
+        </div>
+    </div>
+
+    <div class="form-section">
+        <div class="form-section__head">
+            <h2>Salary and description</h2>
+            <p>Honest ranges get better applications. Leave blank if the salary is genuinely negotiable.</p>
+        </div>
+
+        <div class="form-grid">
+            <div class="field">
+                <label for="salaryMin">Minimum salary (NPR)</label>
+                <input id="salaryMin" name="SalaryMin" value="@form.SalaryMin" class="input" type="number" min="0" step="1000" placeholder="e.g. 80000" />
+                @Html.ValidationMessage("SalaryMin", null, new { @class = "field-error" })
+            </div>
+
+            <div class="field">
+                <label for="salaryMax">Maximum salary (NPR)</label>
+                <input id="salaryMax" name="SalaryMax" value="@form.SalaryMax" class="input" type="number" min="0" step="1000" placeholder="e.g. 120000" />
+                @Html.ValidationMessage("SalaryMax", null, new { @class = "field-error" })
+            </div>
+
+            <div class="field field--full">
+                <label for="jobDescription">Job description <span class="req">*</span></label>
+                <textarea id="jobDescription" name="Description" class="textarea" rows="8" maxlength="5000" placeholder="Describe the role, the team and what a typical week looks like.">@form.Description</textarea>
+                <span class="hint">At least 30 characters. Start a line with "-" to create a bullet list.</span>
+                @Html.ValidationMessage("Description", null, new { @class = "field-error" })
+            </div>
+
+            <div class="field field--full">
+                <label for="jobRequirements">Requirements and skills</label>
+                <textarea id="jobRequirements" name="Requirements" class="textarea" rows="6" maxlength="3000" placeholder="- 3+ years with C#&#10;- Experience with SQL Server&#10;- Clear written communication">@form.Requirements</textarea>
+                <span class="hint">Optional. One requirement per line, starting with a dash.</span>
+                @Html.ValidationMessage("Requirements", null, new { @class = "field-error" })
+            </div>
+        </div>
+    </div>
+
+    <div class="form-section">
+        <div class="form-section__head">
+            <h2>Visibility</h2>
+        </div>
+
+        <label class="checkbox">
+            <input type="checkbox" name="IsActive" value="true" @(form.IsActive ? "checked" : null) />
+            <span>Publish this vacancy now. Uncheck to save it as a draft that is hidden from candidates.</span>
+        </label>
+        @Html.ValidationMessage("IsActive", null, new { @class = "field-error" })
+
+        <div class="inline-note mt-3">
+            @SvgIcons.Icon("info")
+            <span>Applicants see the deadline you set. Once it passes, the role closes automatically and stays in your dashboard for reference.</span>
+        </div>
+    </div>
+
+    <div class="form-actions">
+        <button type="submit" class="btn btn--primary btn--lg">
+            @SvgIcons.Icon("check", "icon--sm")
+            @submitLabel
+        </button>
+        <a class="btn btn--ghost" asp-controller="Jobs" asp-action="MyJobs">Cancel</a>
+    </div>
+</form>

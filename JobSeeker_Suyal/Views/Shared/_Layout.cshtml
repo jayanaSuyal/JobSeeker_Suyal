@@ -1,0 +1,250 @@
+﻿@using System.Security.Claims
+@{
+    var currentController = ViewContext.RouteData.Values["controller"]?.ToString() ?? string.Empty;
+    var currentAction = ViewContext.RouteData.Values["action"]?.ToString() ?? string.Empty;
+    var isAuthenticated = User.Identity?.IsAuthenticated == true;
+    var displayName = User.FindFirstValue("DisplayName") ?? User.Identity?.Name ?? "Account";
+    var accountType = User.FindFirstValue("AccountType") ?? string.Empty;
+    var bodyClass = ViewData["BodyClass"] as string ?? string.Empty;
+    var hideFooter = ViewData["HideFooter"] as bool? ?? false;
+
+    string NavClass(string controller, params string[] actions)
+    {
+        var matches = currentController.Equals(controller, StringComparison.OrdinalIgnoreCase) &&
+                      (actions.Length == 0 || actions.Any(a => currentAction.Equals(a, StringComparison.OrdinalIgnoreCase)));
+        return matches ? "nav__link is-active" : "nav__link";
+    }
+
+    string MobileNavClass(string controller, params string[] actions)
+    {
+        var matches = currentController.Equals(controller, StringComparison.OrdinalIgnoreCase) &&
+                      (actions.Length == 0 || actions.Any(a => currentAction.Equals(a, StringComparison.OrdinalIgnoreCase)));
+        return matches ? "mobile-nav__link is-active" : "mobile-nav__link";
+    }
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Elevate Workforce Solutions connects skilled people with ambitious companies across Nepal." />
+    <title>@ViewData["Title"] · Elevate Workforce Solutions</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%2310423c'/%3E%3Cpath d='M9 22V10h13M9 16h9M9 22h13' stroke='%23e4a23c' stroke-width='2.4' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body class="@bodyClass">
+    <header class="site-header">
+        <div class="topbar">
+            <div class="container topbar__inner">
+                <span class="topbar__note">
+                    @SvgIcons.Icon("spark")
+                    A calmer way to find work — and to find people who do it well.
+                </span>
+                <div class="topbar__links">
+                    <a asp-controller="Home" asp-action="About">Why Elevate</a>
+                    <a asp-controller="Home" asp-action="Contact">Talk to us</a>
+                    <span>Kathmandu · Nepal</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="navbar-wrap">
+            <div class="container">
+                <div class="navbar">
+                    <a class="brand" asp-controller="Home" asp-action="Index" aria-label="Elevate Workforce Solutions home">
+                        <span class="brand__mark" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M5 19V5h13M5 12h9M5 19h13" />
+                            </svg>
+                        </span>
+                        <span class="brand__text">
+                            <strong>Elevate</strong>
+                            <small>Workforce Solutions</small>
+                        </span>
+                    </a>
+
+                    <nav class="nav" aria-label="Primary">
+                        <a class="@NavClass("Jobs")" asp-controller="Jobs" asp-action="Index">Find jobs</a>
+                        @if (isAuthenticated && accountType == "JobSeeker")
+                        {
+                            <a class="@NavClass("Dashboard", "Seeker")" asp-controller="Dashboard" asp-action="Seeker">Dashboard</a>
+                            <a class="@NavClass("Applications", "MyApplications")" asp-controller="Applications" asp-action="MyApplications">My applications</a>
+                        }
+                        else if (isAuthenticated && accountType == "Company")
+                        {
+                            <a class="@NavClass("Dashboard", "Company")" asp-controller="Dashboard" asp-action="Company">Dashboard</a>
+                            <a class="@NavClass("Jobs", "MyJobs")" asp-controller="Jobs" asp-action="MyJobs">My vacancies</a>
+                            <a class="nav__link" asp-controller="Jobs" asp-action="Create">Post a job</a>
+                        }
+                        else if (isAuthenticated && accountType == "Admin")
+                        {
+                            <a class="@NavClass("Dashboard", "Admin")" asp-controller="Dashboard" asp-action="Admin">Overview</a>
+                            <a class="@NavClass("Admin", "Users")" asp-controller="Admin" asp-action="Users">People</a>
+                            <a class="@NavClass("Admin", "Jobs")" asp-controller="Admin" asp-action="Jobs">Vacancies</a>
+                        }
+                        else
+                        {
+                            <a class="@NavClass("Home", "About")" asp-controller="Home" asp-action="About">How it works</a>
+                            <a class="@NavClass("Account", "Register")" asp-controller="Account" asp-action="Register">For employers</a>
+                            <a class="@NavClass("Home", "Contact")" asp-controller="Home" asp-action="Contact">Contact</a>
+                        }
+                    </nav>
+
+                    <div class="nav-actions">
+                        @if (isAuthenticated)
+                        {
+                            <a class="btn btn--ghost btn--sm" asp-controller="Dashboard" asp-action="Index">
+                                <span class="avatar avatar--sm avatar--t@(Math.Abs(displayName.GetHashCode()) % 6 + 1)">@displayName.Initials()</span>
+                                <span>@displayName.Truncate(22)</span>
+                            </a>
+                            <form asp-controller="Account" asp-action="Logout" method="post" class="nowrap">
+                                <button type="submit" class="btn btn--outline btn--sm">
+                                    @SvgIcons.Icon("logout", "icon--sm")
+                                    Sign out
+                                </button>
+                            </form>
+                        }
+                        else
+                        {
+                            <a class="btn btn--ghost btn--sm" asp-controller="Account" asp-action="Login">Sign in</a>
+                            <a class="btn btn--primary btn--sm" asp-controller="Account" asp-action="Register">
+                                Get started
+                                @SvgIcons.Icon("arrow-right", "icon--sm")
+                            </a>
+                        }
+                    </div>
+
+                    <button class="nav-toggle" type="button" data-nav-toggle aria-controls="mobileNav" aria-expanded="false" aria-label="Toggle navigation">
+                        @SvgIcons.Icon("menu")
+                    </button>
+                </div>
+            </div>
+
+            <div class="mobile-nav" id="mobileNav">
+                <div class="container mobile-nav__inner">
+                    <a class="@MobileNavClass("Jobs", "Index")" asp-controller="Jobs" asp-action="Index">Find jobs</a>
+                    @if (isAuthenticated && accountType == "JobSeeker")
+                    {
+                        <a class="@MobileNavClass("Dashboard", "Seeker")" asp-controller="Dashboard" asp-action="Seeker">Dashboard</a>
+                        <a class="@MobileNavClass("Applications", "MyApplications")" asp-controller="Applications" asp-action="MyApplications">My applications</a>
+                    }
+                    else if (isAuthenticated && accountType == "Company")
+                    {
+                        <a class="@MobileNavClass("Dashboard", "Company")" asp-controller="Dashboard" asp-action="Company">Dashboard</a>
+                        <a class="@MobileNavClass("Jobs", "MyJobs")" asp-controller="Jobs" asp-action="MyJobs">My vacancies</a>
+                        <a class="mobile-nav__link" asp-controller="Jobs" asp-action="Create">Post a job</a>
+                    }
+                    else if (isAuthenticated && accountType == "Admin")
+                    {
+                        <a class="@MobileNavClass("Dashboard", "Admin")" asp-controller="Dashboard" asp-action="Admin">Overview</a>
+                        <a class="@MobileNavClass("Admin", "Users")" asp-controller="Admin" asp-action="Users">People</a>
+                        <a class="@MobileNavClass("Admin", "Jobs")" asp-controller="Admin" asp-action="Jobs">Vacancies</a>
+                    }
+                    else
+                    {
+                        <a class="@MobileNavClass("Home", "About")" asp-controller="Home" asp-action="About">How it works</a>
+                        <a class="@MobileNavClass("Account", "Register")" asp-controller="Account" asp-action="Register">For employers</a>
+                        <a class="@MobileNavClass("Home", "Contact")" asp-controller="Home" asp-action="Contact">Contact</a>
+                    }
+
+                    <div class="mobile-nav__divider"></div>
+                    @if (isAuthenticated)
+                    {
+                        <a class="mobile-nav__link" asp-controller="Dashboard" asp-action="Index">Signed in as @displayName</a>
+                        <form asp-controller="Account" asp-action="Logout" method="post">
+                            <button type="submit" class="btn btn--outline btn--block">Sign out</button>
+                        </form>
+                    }
+                    else
+                    {
+                        <a class="btn btn--outline btn--block" asp-controller="Account" asp-action="Login">Sign in</a>
+                        <a class="btn btn--primary btn--block" asp-controller="Account" asp-action="Register">Create an account</a>
+                    }
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <partial name="_FlashMessages" />
+
+    <main class="site-main" id="main">
+        @RenderBody()
+    </main>
+
+    @if (!hideFooter)
+    {
+        <footer class="site-footer">
+            <div class="container">
+                <div class="footer-grid">
+                    <div class="footer-brand">
+                        <a class="brand" asp-controller="Home" asp-action="Index">
+                            <span class="brand__mark" aria-hidden="true">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M5 19V5h13M5 12h9M5 19h13" />
+                                </svg>
+                            </span>
+                            <span class="brand__text">
+                                <strong>Elevate</strong>
+                                <small>Workforce Solutions</small>
+                            </span>
+                        </a>
+                        <p>A considered hiring platform for Nepal — built to help good people find work that fits, and good companies find people who stay.</p>
+                    </div>
+
+                    <div class="footer-col">
+                        <h3>For candidates</h3>
+                        <ul>
+                            <li><a asp-controller="Jobs" asp-action="Index">Browse vacancies</a></li>
+                            <li><a asp-controller="Account" asp-action="Register">Create a profile</a></li>
+                            <li><a asp-controller="Applications" asp-action="MyApplications">Track applications</a></li>
+                            <li><a asp-controller="Home" asp-action="About">How Elevate works</a></li>
+                        </ul>
+                    </div>
+
+                    <div class="footer-col">
+                        <h3>For employers</h3>
+                        <ul>
+                            <li><a asp-controller="Account" asp-action="Register">Open a company account</a></li>
+                            <li><a asp-controller="Jobs" asp-action="Create">Publish a vacancy</a></li>
+                            <li><a asp-controller="Dashboard" asp-action="Company">Hiring dashboard</a></li>
+                            <li><a asp-controller="Home" asp-action="Contact">Speak with our team</a></li>
+                        </ul>
+                    </div>
+
+                    <div class="footer-col">
+                        <h3>Get in touch</h3>
+                        <ul class="footer-contact">
+                            <li>
+                                @SvgIcons.Icon("pin")
+                                <span>Jhamsikhel, Lalitpur<br />Kathmandu Valley, Nepal</span>
+                            </li>
+                            <li>
+                                @SvgIcons.Icon("mail")
+                                <a href="mailto:hello@elevate.test">hello@elevate.test</a>
+                            </li>
+                            <li>
+                                @SvgIcons.Icon("phone")
+                                <a href="tel:+97715550142">+977 1 555 0142</a>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="footer-bottom">
+                    <span>© @DateTime.Now.Year Elevate Workforce Solutions. Built as a Unit 22 application development project.</span>
+                    <div class="footer-bottom__links">
+                        <a asp-controller="Home" asp-action="Privacy">Privacy</a>
+                        <a asp-controller="Home" asp-action="Contact">Support</a>
+                        <span class="footer-badge">@SvgIcons.Icon("shield", "icon--sm") Secure by design</span>
+                    </div>
+                </div>
+            </div>
+        </footer>
+    }
+
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

@@ -1,0 +1,40 @@
+@model JobFormPageViewModel
+@{
+    ViewData["Title"] = "Edit vacancy";
+}
+
+<section class="page-hero page-hero--compact">
+    <div class="container page-hero__inner">
+        <ol class="breadcrumb">
+            <li><a asp-controller="Dashboard" asp-action="Company">Dashboard</a></li>
+            <li><a asp-controller="Jobs" asp-action="MyJobs">My vacancies</a></li>
+            <li>Edit</li>
+        </ol>
+        <span class="eyebrow">Update vacancy</span>
+        <h1>Keep this advert accurate.</h1>
+        <p>Changes are visible to candidates immediately. Existing applications are preserved.</p>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container container--narrow">
+        <div class="form-card">
+            <partial name="_JobForm" model="Model" />
+        </div>
+
+        <div class="row-between mt-3">
+            <a class="btn btn--ghost" asp-controller="Jobs" asp-action="Details" asp-route-id="@Model.JobId">
+                @SvgIcons.Icon("eye", "icon--sm")
+                View public page
+            </a>
+            <a class="btn btn--ghost" asp-controller="Applications" asp-action="ForJob" asp-route-id="@Model.JobId">
+                @SvgIcons.Icon("users", "icon--sm")
+                View applicants
+            </a>
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,0 +1,35 @@
+@model int
+@{
+    ViewData["Title"] = Model switch
+    {
+        403 => "Access denied",
+        404 => "Page not found",
+        500 => "Something went wrong",
+        _ => "Unexpected response"
+    };
+    var heading = Model switch
+    {
+        403 => "You do not have access to this page.",
+        404 => "We could not find that page.",
+        500 => "Something went wrong on our side.",
+        _ => "That request could not be completed."
+    };
+    var message = Model switch
+    {
+        403 => "Your account does not have permission to view this resource. If you think this is a mistake, sign in with the right account or contact support.",
+        404 => "The link may be broken, or the vacancy may have closed and been removed. Try searching the current openings instead.",
+        500 => "The server hit an unexpected problem. Please try again in a moment; if it keeps happening, let us know.",
+        _ => "Please return to the home page and try again."
+    };
+}
+<section class="error-page">
+    <div>
+        <p class="error-page__code">@Model</p>
+        <h1>@heading</h1>
+        <p>@message</p>
+        <div class="btn-group" style="justify-content: center;">
+            <a class="btn btn--primary" asp-controller="Home" asp-action="Index">Back to home</a>
+            <a class="btn btn--outline" asp-controller="Jobs" asp-action="Index">Browse vacancies</a>
+        </div>
+    </div>
+</section>

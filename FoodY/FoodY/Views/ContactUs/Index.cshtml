@@ -1,0 +1,75 @@
+@model IEnumerable<Contact>
+@{
+    ViewData["Title"] = "Message Inbox";
+    var items = Model.ToList();
+}
+
+<section class="page-hero" style="padding:1.75rem 0">
+    <div class="container-fy">
+        <nav class="crumbs" aria-label="Breadcrumb"><a asp-controller="Home" asp-action="Index">Home</a> / Message Inbox</nav>
+        <h1>Message Inbox</h1>
+        <p>@items.Count customer message@(items.Count == 1 ? "" : "s") — newest at the top. Reply within 24h to keep the goodwill hot.</p>
+        <div class="actions">
+            <a class="btn btn-accent" asp-controller="ContactUs" asp-action="Create">Write a test message</a>
+        </div>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container-fy" style="padding-top:0">
+        @if (items.Count == 0)
+        {
+            <div class="empty-state">
+                <div class="empty-emoji" aria-hidden="true">📭</div>
+                <h2>Inbox zero — for now</h2>
+                <p>Customer messages from the Contact Us form will land here. When they do, you&rsquo;ll find their phone, email and remarks in one tidy table.</p>
+                <a class="btn btn-brand" asp-controller="ContactUs" asp-action="Create">Send the first message</a>
+            </div>
+        }
+        else
+        {
+            <div class="table-wrap">
+                <div class="table-responsive">
+                    <table class="table table-fy align-middle">
+                        <thead>
+                            <tr>
+                                <th>From</th>
+                                <th>Phone</th>
+                                <th>Email</th>
+                                <th>Remarks</th>
+                                <th class="text-end">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in items)
+                            {
+                                var initials = string.Join("", (item.Name ?? "?").Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(2).Select(w => char.ToUpperInvariant(w[0])));
+                                <tr>
+                                    <td>
+                                        <div class="d-flex align-items-center gap-2">
+                                            <span class="t-avatar" style="background:var(--fy-brand);width:2.2rem;height:2.2rem;font-size:.75rem">@initials</span>
+                                            <b>@item.Name</b>
+                                        </div>
+                                    </td>
+                                    <td><a href="tel:@item.PhoneNumber" style="font-weight:600;color:var(--fy-ink)">@item.PhoneNumber</a></td>
+                                    <td><a href="mailto:@item.Email">@item.Email</a></td>
+                                    <td style="max-width:22rem"><span style="display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">@item.Remarks</span></td>
+                                    <td>
+                                        <div class="actions">
+                                            <a class="btn-icon" asp-controller="ContactUs" asp-action="Edit" asp-route-id="@item.Id" title="Edit message" aria-label="Edit message from @item.Name">
+                                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L9 17l-4 1 1-4L16.5 3.5Z"/></svg>
+                                            </a>
+                                            <a class="btn-icon danger" asp-controller="ContactUs" asp-action="Delete" asp-route-id="@item.Id" title="Delete message" aria-label="Delete message from @item.Name">
+                                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16"/><path d="M10 11v6M14 11v6"/><path d="M6 7l1 13a2 2 0 0 0 2 1.8h6a2 2 0 0 0 2-1.8L18 7"/><path d="M9 7V4.5A1.5 1.5 0 0 1 10.5 3h3A1.5 1.5 0 0 1 15 4.5V7"/></svg>
+                                            </a>
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        }
+    </div>
+</section>

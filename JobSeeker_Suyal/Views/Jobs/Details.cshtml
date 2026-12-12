@@ -1,0 +1,242 @@
+@model JobDetailsViewModel
+@{
+    ViewData["Title"] = Model.Job.Title;
+    var job = Model.Job;
+    var company = job.Company;
+    var companyName = company?.GetDisplayName() ?? "Hiring company";
+    var isSeeker = User.IsInRole(RoleNames.JobSeeker);
+    var isAdmin = User.IsInRole(RoleNames.Admin);
+    var isAuthenticated = User.Identity?.IsAuthenticated == true;
+    var applyUrl = Url.Action("Apply", "Applications", new { id = job.Id });
+}
+
+<div class="detail-page">
+    <div class="container">
+        <ol class="breadcrumb breadcrumb--dark" aria-label="Breadcrumb">
+            <li><a asp-controller="Home" asp-action="Index">Home</a></li>
+            <li><a asp-controller="Jobs" asp-action="Index">Find jobs</a></li>
+            @if (job.Category is not null)
+            {
+                <li><a asp-controller="Jobs" asp-action="Index" asp-route-categoryId="@job.CategoryId">@job.Category.Name</a></li>
+            }
+            <li>@job.Title.Truncate(46)</li>
+        </ol>
+
+        <div class="detail-grid">
+            <div>
+                <article class="job-hero">
+                    <div class="job-hero__head">
+                        <span class="company-logo company-logo--lg company-logo--t@(companyName.AvatarTone())" aria-hidden="true">@companyName.Initials()</span>
+                        <div>
+                            <h1>@job.Title</h1>
+                            <p class="job-hero__company">
+                                <strong>@companyName</strong>
+                                <span class="dot"></span>
+                                @SvgIcons.Icon("pin", "icon--sm")
+                                @job.Location
+                            </p>
+                            <div class="job-hero__badges">
+                                @if (job.IsOpen)
+                                {
+                                    <span class="badge badge--open">@SvgIcons.Icon("check") Accepting applications</span>
+                                }
+                                else if (job.IsExpired)
+                                {
+                                    <span class="badge badge--closed">Deadline passed</span>
+                                }
+                                else
+                                {
+                                    <span class="badge badge--closed">Closed</span>
+                                }
+                                <span class="badge badge--teal">@job.JobType.JobTypeLabel()</span>
+                                @if (job.Category is not null)
+                                {
+                                    <span class="badge badge--muted">@job.Category.Name</span>
+                                }
+                                <span class="badge badge--muted">Posted @job.CreatedAt.TimeAgo()</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="job-meta">
+                        <span class="job-meta__item job-meta__item--salary">@SvgIcons.Icon("money") @job.SalarySummary()</span>
+                        <span class="job-meta__item">@SvgIcons.Icon("clock") @job.DeadlineLabel()</span>
+                        <span class="job-meta__item">@SvgIcons.Icon("calendar") Apply by @job.Deadline.ToString("dd MMM yyyy")</span>
+                        @if (Model.IsOwner || isAdmin)
+                        {
+                            <span class="job-meta__item">@SvgIcons.Icon("users") @Model.ApplicationCount application@(Model.ApplicationCount == 1 ? "" : "s")</span>
+                        }
+                    </div>
+                </article>
+
+                <section class="detail-card">
+                    <div class="detail-card__head">
+                        <h2>About the role</h2>
+                    </div>
+                    <div class="prose">@TextContent.RichText(job.Description)</div>
+                </section>
+
+                @if (!string.IsNullOrWhiteSpace(job.Requirements))
+                {
+                    <section class="detail-card">
+                        <div class="detail-card__head">
+                            <h2>What we are looking for</h2>
+                        </div>
+                        <div class="prose">@TextContent.RichText(job.Requirements)</div>
+                    </section>
+                }
+
+                <section class="detail-card">
+                    <div class="detail-card__head">
+                        <h2>How to apply</h2>
+                    </div>
+                    <div class="prose">
+                        <p>Use the <strong>Apply for this role</strong> button to send a short cover note and a PDF copy of your CV (maximum 2 MB).</p>
+                        <ul>
+                            <li>Your CV is stored privately and only shared with @companyName for this application.</li>
+                            <li>You can track the status of your application from your dashboard.</li>
+                            <li>Applications close on @job.Deadline.ToString("dd MMMM yyyy").</li>
+                        </ul>
+                    </div>
+                </section>
+            </div>
+
+            <aside class="detail-side">
+                <div class="apply-box">
+                    @if (!isAuthenticated)
+                    {
+                        <h2>Ready to apply?</h2>
+                        <p>Sign in or create a free job seeker account to apply for this role and track your progress.</p>
+                        <a class="btn btn--amber btn--block" asp-controller="Account" asp-action="Login" asp-route-returnUrl="@applyUrl">
+                            Sign in to apply
+                            @SvgIcons.Icon("arrow-right", "icon--sm")
+                        </a>
+                        <a class="btn btn--light btn--block mt-1" asp-controller="Account" asp-action="Register">Create an account</a>
+                        <div class="apply-box__meta">
+                            @SvgIcons.Icon("shield", "icon--sm")
+                            Your details stay private until you apply.
+                        </div>
+                    }
+                    else if (Model.IsOwner)
+                    {
+                        <h2>Manage this vacancy</h2>
+                        <p>You published this role. Keep the details current or review the people who applied.</p>
+                        <div class="stack stack--sm">
+                            <a class="btn btn--amber" asp-controller="Applications" asp-action="ForJob" asp-route-id="@job.Id">
+                                @SvgIcons.Icon("users", "icon--sm")
+                                View @Model.ApplicationCount applicant@(Model.ApplicationCount == 1 ? "" : "s")
+                            </a>
+                            <a class="btn btn--light" asp-controller="Jobs" asp-action="Edit" asp-route-id="@job.Id">
+                                @SvgIcons.Icon("edit", "icon--sm")
+                                Edit vacancy
+                            </a>
+                            <a class="btn btn--ghost" style="color: var(--cream);" asp-controller="Jobs" asp-action="Delete" asp-route-id="@job.Id">
+                                @SvgIcons.Icon("trash", "icon--sm")
+                                Delete vacancy
+                            </a>
+                        </div>
+                    }
+                    else if (isSeeker)
+                    {
+                        @if (Model.HasApplied)
+                        {
+                            <h2>Application sent</h2>
+                            <p>You have already applied for this role. You can follow its progress from your dashboard.</p>
+                            <div class="apply-box__status">
+                                @SvgIcons.Icon("check-circle", "icon--sm")
+                                <span>Status: <strong>@(Model.ExistingApplicationStatus?.ToDisplayName() ?? "Pending")</strong></span>
+                            </div>
+                            <a class="btn btn--light btn--block" asp-controller="Applications" asp-action="MyApplications">View my applications</a>
+                        }
+                        else if (job.IsOpen)
+                        {
+                            <h2>Sound like you?</h2>
+                            <p>Send a concise cover note and a PDF CV. You will be able to track the outcome from your dashboard.</p>
+                            <a class="btn btn--amber btn--block" asp-controller="Applications" asp-action="Apply" asp-route-id="@job.Id">
+                                Apply for this role
+                                @SvgIcons.Icon("arrow-right", "icon--sm")
+                            </a>
+                            <div class="apply-box__meta">
+                                @SvgIcons.Icon("clock", "icon--sm")
+                                @job.DeadlineLabel()
+                            </div>
+                        }
+                        else
+                        {
+                            <h2>Applications closed</h2>
+                            <p>This vacancy is no longer accepting applications. Browse other open roles from @companyName or the wider portal.</p>
+                            <a class="btn btn--light btn--block" asp-controller="Jobs" asp-action="Index">Browse open roles</a>
+                        }
+                    }
+                    else if (isAdmin)
+                    {
+                        <h2>Administrator view</h2>
+                        <p>You can see this vacancy regardless of status, including its application count and ownership.</p>
+                        <a class="btn btn--amber btn--block" asp-controller="Admin" asp-action="Jobs">Open vacancy moderation</a>
+                        <div class="apply-box__meta">
+                            @SvgIcons.Icon("shield", "icon--sm")
+                            @Model.ApplicationCount application@(Model.ApplicationCount == 1 ? "" : "s") on record.
+                        </div>
+                    }
+                    else
+                    {
+                        <h2>Job seeker account required</h2>
+                        <p>You are signed in as a company account. Only job seekers can submit applications.</p>
+                        <a class="btn btn--light btn--block" asp-controller="Jobs" asp-action="Index">Browse vacancies</a>
+                    }
+                </div>
+
+                @if (company is not null)
+                {
+                    <div class="side-card">
+                        <div class="company-card">
+                            <div class="company-card__head">
+                                <span class="company-logo company-logo--t@(companyName.AvatarTone())" aria-hidden="true">@companyName.Initials()</span>
+                                <div>
+                                    <strong>@companyName</strong>
+                                    <span>@company.Location</span>
+                                </div>
+                            </div>
+                            @if (!string.IsNullOrWhiteSpace(company.Description))
+                            {
+                                <p>@company.Description</p>
+                            }
+                            <ul class="company-card__list">
+                                <li>@SvgIcons.Icon("pin") @company.Location, Nepal</li>
+                                <li>@SvgIcons.Icon("briefcase") @Model.CompanyOpenJobs open role@(Model.CompanyOpenJobs == 1 ? "" : "s")</li>
+                                @if (!string.IsNullOrWhiteSpace(company.Website))
+                                {
+                                    <li>
+                                        @SvgIcons.Icon("globe")
+                                        <a href="@company.Website" target="_blank" rel="noopener noreferrer">@company.Website</a>
+                                    </li>
+                                }
+                            </ul>
+                            <a class="btn btn--outline btn--block btn--sm" asp-controller="Jobs" asp-action="Index" asp-route-companyId="@company.Id">
+                                See all roles at @companyName.Truncate(22)
+                            </a>
+                        </div>
+                    </div>
+                }
+
+                @if (Model.SimilarJobs.Count > 0)
+                {
+                    <div class="side-card">
+                        <h2>Similar roles</h2>
+                        <div class="similar-list">
+                            @foreach (var similar in Model.SimilarJobs)
+                            {
+                                <a class="similar-item" asp-controller="Jobs" asp-action="Details" asp-route-id="@similar.Id">
+                                    <strong>@similar.Title</strong>
+                                    <span>@(similar.Company?.GetDisplayName() ?? "Company") · @similar.Location</span>
+                                </a>
+                            }
+                        </div>
+                    </div>
+                }
+            </aside>
+        </div>
+    </div>
+</div>
+
+<div style="height: 84px;"></div>

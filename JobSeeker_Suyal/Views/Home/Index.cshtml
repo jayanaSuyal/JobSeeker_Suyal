@@ -1,0 +1,305 @@
+﻿@model HomeViewModel
+@{
+    ViewData["Title"] = "Find work that fits";
+    var spotlight = Model.FeaturedJobs.Take(3).ToList();
+}
+
+<section class="hero">
+    <div class="container">
+        <div class="hero__grid">
+            <div class="hero__content">
+                <span class="hero__badge reveal">
+                    <span class="hero__badge-tag">@SvgIcons.Icon("spark", "icon--sm") New</span>
+                    Curated roles, updated every week
+                </span>
+
+                <h1 class="hero__title reveal reveal--2">
+                    Find work that<br />fits your <em>life.</em>
+                </h1>
+
+                <p class="hero__copy reveal reveal--3">
+                    Elevate connects thoughtful companies with people who care about their craft.
+                    Browse considered vacancies, apply with confidence, and track every step in one calm place.
+                </p>
+
+                <div class="hero__actions reveal reveal--3">
+                    <a class="btn btn--primary btn--lg" asp-controller="Jobs" asp-action="Index">
+                        Browse vacancies
+                        @SvgIcons.Icon("arrow-right", "icon--sm")
+                    </a>
+                    @if (User.Identity?.IsAuthenticated == true)
+                    {
+                        <a class="btn btn--outline btn--lg" asp-controller="Dashboard" asp-action="Index">Go to dashboard</a>
+                    }
+                    else
+                    {
+                        <a class="btn btn--outline btn--lg" asp-controller="Account" asp-action="Register">Create a profile</a>
+                    }
+                </div>
+
+                <div class="hero__stats reveal reveal--3">
+                    <div class="hero__stat">
+                        <strong>@Model.Stats.ActiveJobs.ToString("N0")</strong>
+                        <span>Open vacancies</span>
+                    </div>
+                    <div class="hero__stat">
+                        <strong>@Model.Stats.Companies.ToString("N0")</strong>
+                        <span>Hiring companies</span>
+                    </div>
+                    <div class="hero__stat">
+                        <strong>@Model.Stats.JobSeekers.ToString("N0")</strong>
+                        <span>Professionals</span>
+                    </div>
+                    <div class="hero__stat">
+                        <strong>@Model.Stats.Applications.ToString("N0")</strong>
+                        <span>Applications made</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="hero__visual">
+                <div class="hero-panel">
+                    <div class="hero-panel__head">
+                        <h2>Freshly added</h2>
+                        <span class="live-dot">Live</span>
+                    </div>
+
+                    @foreach (var job in spotlight)
+                    {
+                        var companyName = job.Company?.GetDisplayName() ?? "Company";
+                        <a class="mini-job" asp-controller="Jobs" asp-action="Details" asp-route-id="@job.Id">
+                            <span class="company-logo" aria-hidden="true">@companyName.Initials()</span>
+                            <span class="mini-job__body">
+                                <span class="mini-job__title">@job.Title</span>
+                                <span class="mini-job__meta">@companyName <span>·</span> @job.Location</span>
+                            </span>
+                            @SvgIcons.Icon("arrow-right")
+                        </a>
+                    }
+
+                    @if (spotlight.Count == 0)
+                    {
+                        <p class="muted">New vacancies are being prepared. Check back shortly.</p>
+                    }
+
+                    <div class="hero-panel__foot">
+                        <span>@Model.Stats.ActiveJobs open right now</span>
+                        <a asp-controller="Jobs" asp-action="Index">
+                            See all
+                            @SvgIcons.Icon("arrow-right", "icon--sm")
+                        </a>
+                    </div>
+                </div>
+
+                <div class="floating-card" aria-hidden="true">
+                    <span class="floating-card__icon">@SvgIcons.Icon("check-circle")</span>
+                    <span>
+                        <strong>Application sent</strong>
+                        <span>Tracked from day one</span>
+                    </span>
+                </div>
+            </div>
+        </div>
+
+        <form class="search-card" asp-controller="Jobs" asp-action="Index" method="get" role="search">
+            <div class="search-card__row">
+                <div class="search-field">
+                    @SvgIcons.Icon("search")
+                    <div class="search-field__body">
+                        <label for="hero-q">What are you looking for?</label>
+                        <input id="hero-q" type="search" name="q" placeholder="Job title, skill or company" autocomplete="off" />
+                    </div>
+                </div>
+
+                <div class="search-field">
+                    @SvgIcons.Icon("grid")
+                    <div class="search-field__body">
+                        <label for="hero-category">Category</label>
+                        <select id="hero-category" name="categoryId">
+                            <option value="">All categories</option>
+                            @foreach (var stat in Model.Categories)
+                            {
+                                <option value="@stat.Category.Id">@stat.Category.Name</option>
+                            }
+                        </select>
+                    </div>
+                </div>
+
+                <div class="search-field">
+                    @SvgIcons.Icon("pin")
+                    <div class="search-field__body">
+                        <label for="hero-location">Location</label>
+                        <select id="hero-location" name="location">
+                            <option value="">Anywhere</option>
+                            @foreach (var location in Model.FeaturedJobs
+                                .Where(j => j.Company is not null)
+                                .Select(j => j.Location)
+                                .Distinct()
+                                .OrderBy(l => l))
+                            {
+                                <option value="@location">@location</option>
+                            }
+                        </select>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn--primary">
+                    @SvgIcons.Icon("search", "icon--sm")
+                    Search jobs
+                </button>
+            </div>
+            <p class="search-card__hint">
+                @SvgIcons.Icon("info")
+                Every vacancy is reviewed before it goes live. No spam, no dead listings.
+            </p>
+        </form>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container">
+        <div class="section-head">
+            <div class="section-head__text">
+                <span class="eyebrow">Explore by field</span>
+                <h2>Start where your strengths already are.</h2>
+                <p>Ten disciplines, dozens of teams, one place to look. Pick a field to see the roles waiting for you.</p>
+            </div>
+            <a class="section-link" asp-controller="Jobs" asp-action="Index">
+                All categories
+                @SvgIcons.Icon("arrow-right", "icon--sm")
+            </a>
+        </div>
+
+        <div class="category-grid">
+            @foreach (var stat in Model.Categories.Take(10))
+            {
+                var category = stat.Category;
+                <a class="category-card" asp-controller="Jobs" asp-action="Index" asp-route-categoryId="@category.Id">
+                    <span class="category-card__icon">@SvgIcons.CategoryIcon(category.IconKey)</span>
+                    <span class="category-card__name">@category.Name</span>
+                    <span class="category-card__meta">
+                        <span>@stat.OpenJobCount open role@(stat.OpenJobCount == 1 ? "" : "s")</span>
+                        @SvgIcons.Icon("arrow-right")
+                    </span>
+                </a>
+            }
+        </div>
+    </div>
+</section>
+
+<section class="section section--tight" style="background: var(--cream-deep);">
+    <div class="container">
+        <div class="section-head">
+            <div class="section-head__text">
+                <span class="eyebrow">Hand-picked for you</span>
+                <h2>Fresh opportunities, thoughtfully posted.</h2>
+                <p>The newest vacancies from companies that have taken the time to describe the work properly.</p>
+            </div>
+            <a class="section-link" asp-controller="Jobs" asp-action="Index">
+                View all vacancies
+                @SvgIcons.Icon("arrow-right", "icon--sm")
+            </a>
+        </div>
+
+        @if (Model.FeaturedJobs.Count > 0)
+        {
+            <div class="job-grid">
+                @foreach (var job in Model.FeaturedJobs)
+                {
+                    <partial name="_JobCard" model="job" />
+                }
+            </div>
+        }
+        else
+        {
+            <div class="empty-state">
+                <span class="empty-state__icon">@SvgIcons.Icon("briefcase")</span>
+                <h2>No vacancies yet</h2>
+                <p>Our partner companies are preparing their first listings. Create an account and we will keep you posted.</p>
+                <a class="btn btn--primary" asp-controller="Account" asp-action="Register">Create a profile</a>
+            </div>
+        }
+    </div>
+</section>
+
+<section class="section">
+    <div class="container">
+        <div class="split split--wide">
+            <div class="split__media">
+                <div class="media-frame">
+                    <span class="hero__badge-tag" style="align-self: flex-start; width: fit-content;">Our promise</span>
+                    <p class="media-frame__quote">“Hiring is a human exchange. It should feel considered on both sides of the table.”</p>
+                    <div class="media-frame__stats">
+                        <div>
+                            <strong>@Model.Stats.Companies</strong>
+                            <span>Companies hiring</span>
+                        </div>
+                        <div>
+                            <strong>@Model.Stats.JobSeekers</strong>
+                            <span>People looking</span>
+                        </div>
+                        <div>
+                            <strong>@Model.Stats.Applications</strong>
+                            <span>Applications</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div>
+                <span class="eyebrow">Why Elevate</span>
+                <h2>Less noise. Better matches. Real people.</h2>
+                <p class="lede">
+                    Most job boards optimise for volume. We optimise for fit — with clear job descriptions,
+                    honest salary ranges, and a shortlist that respects your time.
+                </p>
+
+                <div class="value-list">
+                    <div class="value-item">
+                        <span class="value-item__icon">@SvgIcons.Icon("shield")</span>
+                        <div>
+                            <h3>Vacancies that are actually open</h3>
+                            <p>Expired and closed roles disappear automatically, so you never apply into a void.</p>
+                        </div>
+                    </div>
+                    <div class="value-item">
+                        <span class="value-item__icon">@SvgIcons.Icon("users")</span>
+                        <div>
+                            <h3>Applications go to a person</h3>
+                            <p>Every CV lands in a company dashboard with a named owner and a clear status.</p>
+                        </div>
+                    </div>
+                    <div class="value-item">
+                        <span class="value-item__icon">@SvgIcons.Icon("chart")</span>
+                        <div>
+                            <h3>Progress you can see</h3>
+                            <p>Track your applications from submitted to shortlisted, without chasing anyone.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="section section--tight">
+    <div class="container">
+        <div class="cta-band">
+            <div>
+                <span class="eyebrow eyebrow--light">For employers</span>
+                <h2>Hiring well starts with a <em>better advert.</em></h2>
+                <p>
+                    Publish a vacancy in minutes, manage every applicant in one place, and keep a record
+                    of the decisions you made. Your team will thank you.
+                </p>
+            </div>
+            <div class="cta-band__actions">
+                <a class="btn btn--amber btn--lg" asp-controller="Account" asp-action="Register">
+                    Open a company account
+                    @SvgIcons.Icon("arrow-right", "icon--sm")
+                </a>
+                <a class="btn btn--light" asp-controller="Home" asp-action="About">See how it works</a>
+            </div>
+        </div>
+    </div>
+</section>

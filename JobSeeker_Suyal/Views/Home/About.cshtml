@@ -1,0 +1,149 @@
+@{
+    ViewData["Title"] = "How it works";
+}
+
+<section class="page-hero">
+    <div class="container page-hero__inner">
+        <ol class="breadcrumb">
+            <li><a asp-controller="Home" asp-action="Index">Home</a></li>
+            <li>How it works</li>
+        </ol>
+        <span class="eyebrow">Our approach</span>
+        <h1>A hiring platform built around people, not volume.</h1>
+        <p>
+            Elevate Workforce Solutions is a small, considered job marketplace for Nepal.
+            We help candidates find work that respects their time, and help employers hire
+            with clarity and consistency.
+        </p>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container">
+        <div class="split split--wide">
+            <div>
+                <span class="eyebrow">The problem we solve</span>
+                <h2>Job hunting should not feel like shouting into a void.</h2>
+                <p class="lede">
+                    Too many listings are stale, vague, or never acknowledge the people who apply.
+                    Candidates lose hours; employers lose good people. We built Elevate to close that gap
+                    with simple, honest mechanics.
+                </p>
+                <p>
+                    Every company account is verified before it can publish. Every vacancy must include a
+                    real location, a salary range and a clear deadline. Every application has a status
+                    that both sides can see. Nothing clever — just accountable.
+                </p>
+
+                <div class="value-list">
+                    <div class="value-item">
+                        <span class="value-item__icon">@SvgIcons.Icon("eye")</span>
+                        <div>
+                            <h3>Transparency by default</h3>
+                            <p>Salaries, deadlines and requirements are visible before anyone applies.</p>
+                        </div>
+                    </div>
+                    <div class="value-item">
+                        <span class="value-item__icon">@SvgIcons.Icon("shield")</span>
+                        <div>
+                            <h3>Privacy where it matters</h3>
+                            <p>CVs sit outside the public web and are only downloadable by the right people.</p>
+                        </div>
+                    </div>
+                    <div class="value-item">
+                        <span class="value-item__icon">@SvgIcons.Icon("trend")</span>
+                        <div>
+                            <h3>Progress you can follow</h3>
+                            <p>Status changes are recorded, so both sides know where things stand.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="split__media">
+                <div class="media-frame">
+                    <span class="hero__badge-tag" style="align-self: flex-start; width: fit-content;">By the numbers</span>
+                    <p class="media-frame__quote">“A good match is worth more than a thousand applications.”</p>
+                    <div class="media-frame__stats">
+                        <div>
+                            <strong>10</strong>
+                            <span>Job categories</span>
+                        </div>
+                        <div>
+                            <strong>2</strong>
+                            <span>Account types</span>
+                        </div>
+                        <div>
+                            <strong>1</strong>
+                            <span>Place to track it all</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="section section--tight" style="background: var(--cream-deep);">
+    <div class="container">
+        <div class="section-head">
+            <div class="section-head__text">
+                <span class="eyebrow">A simple process</span>
+                <h2>Two paths, one shared standard.</h2>
+                <p>Whether you are looking for work or looking to hire, the steps are deliberately small.</p>
+            </div>
+        </div>
+
+        <div class="grid grid--2">
+            <div class="form-card">
+                <div class="dash-head__identity mb-3">
+                    <span class="stat-card__icon" style="width: 48px; height: 48px;">@SvgIcons.Icon("user", "icon--lg")</span>
+                    <div>
+                        <h2 class="mb-0" style="font-size: 1.25rem;">For job seekers</h2>
+                        <p class="muted" style="font-size: 0.84rem;">Free, always.</p>
+                    </div>
+                </div>
+                <ol class="prose" style="padding-left: 1.2em;">
+                    <li><strong>Create a profile.</strong> Add a headline, key skills and the work you want next.</li>
+                    <li><strong>Search with intent.</strong> Filter by category, location and employment type.</li>
+                    <li><strong>Apply once, properly.</strong> Attach a PDF CV and a short, specific cover note.</li>
+                    <li><strong>Track every step.</strong> See when a company reviews, shortlists or responds.</li>
+                </ol>
+                <a class="btn btn--primary mt-2" asp-controller="Account" asp-action="Register">Create a seeker account</a>
+            </div>
+
+            <div class="form-card">
+                <div class="dash-head__identity mb-3">
+                    <span class="stat-card__icon" style="width: 48px; height: 48px;">@SvgIcons.Icon("building", "icon--lg")</span>
+                    <div>
+                        <h2 class="mb-0" style="font-size: 1.25rem;">For employers</h2>
+                        <p class="muted" style="font-size: 0.84rem;">Publish and manage in one place.</p>
+                    </div>
+                </div>
+                <ol class="prose" style="padding-left: 1.2em;">
+                    <li><strong>Register your company.</strong> Tell candidates who you are and where you work.</li>
+                    <li><strong>Publish a vacancy.</strong> Set a deadline, salary range and honest requirements.</li>
+                    <li><strong>Review applicants.</strong> Move people through review, shortlist and decision.</li>
+                    <li><strong>Keep the record.</strong> Closed roles stay in your dashboard for reference.</li>
+                </ol>
+                <a class="btn btn--primary mt-2" asp-controller="Account" asp-action="Register">Open a company account</a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container">
+        <div class="cta-band">
+            <div>
+                <span class="eyebrow eyebrow--light">Ready when you are</span>
+                <h2>Take the next step, <em>calmly.</em></h2>
+                <p>Browse the current vacancies or set up an account. You can change your mind at any time.</p>
+            </div>
+            <div class="cta-band__actions">
+                <a class="btn btn--amber btn--lg" asp-controller="Jobs" asp-action="Index">Browse vacancies</a>
+                <a class="btn btn--light" asp-controller="Home" asp-action="Contact">Ask us a question</a>
+            </div>
+        </div>
+    </div>
+</section>

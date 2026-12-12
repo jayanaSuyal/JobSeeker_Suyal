@@ -1,0 +1,24 @@
+﻿@model ErrorViewModel
+@{
+    ViewData["Title"] = "Something went wrong";
+}
+<section class="error-page">
+    <div>
+        <p class="error-page__code">500</p>
+        <h1>An unexpected error occurred.</h1>
+        <p>
+            The request could not be completed. Please try again, and if the problem continues,
+            contact our team and quote the reference below.
+        </p>
+        @if (Model.ShowRequestId)
+        {
+            <p class="muted" style="font-size: 0.8rem;">
+                Reference: <code>@Model.RequestId</code>
+            </p>
+        }
+        <div class="btn-group" style="justify-content: center;">
+            <a class="btn btn--primary" asp-controller="Home" asp-action="Index">Back to home</a>
+            <a class="btn btn--outline" asp-controller="Home" asp-action="Contact">Contact support</a>
+        </div>
+    </div>
+</section>

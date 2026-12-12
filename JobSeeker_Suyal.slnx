@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="JobSeeker_Suyal.Tests/JobSeeker_Suyal.Tests.csproj" />
+  <Project Path="JobSeeker_Suyal/JobSeeker_Suyal.csproj" />
+</Solution>

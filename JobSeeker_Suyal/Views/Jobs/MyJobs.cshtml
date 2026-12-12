@@ -1,0 +1,142 @@
+﻿@model IReadOnlyList<JobSummaryViewModel>
+@{
+    ViewData["Title"] = "My vacancies";
+    var total = Model.Count;
+    var open = Model.Count(item => item.Job.IsOpen);
+    var totalApplications = Model.Sum(item => item.ApplicationCount);
+    var pending = Model.Sum(item => item.NewApplicationCount);
+    var freePosts = 3;
+    var paymentNeededForNext = total >= freePosts;
+    var freeRemaining = Math.Max(0, freePosts - total);
+}
+
+<section class="page-hero page-hero--compact">
+    <div class="container page-hero__inner">
+        <ol class="breadcrumb">
+            <li><a asp-controller="Dashboard" asp-action="Company">Dashboard</a></li>
+            <li>My vacancies</li>
+        </ol>
+        <div class="row-between">
+            <div>
+                <span class="eyebrow">Your hiring desk</span>
+                <h1>My vacancies</h1>
+                <p>Every role you have published, with its applications and current status.</p>
+            </div>
+            <a class="btn btn--amber btn--lg" asp-controller="Jobs" asp-action="Create">
+                @SvgIcons.Icon("plus", "icon--sm")
+                Post a vacancy
+            </a>
+        </div>
+    </div>
+</section>
+
+<section class="section section--tight">
+    <div class="container">
+        <div class="stat-grid" style="grid-template-columns: repeat(4, minmax(0, 1fr));">
+            <div class="stat-card">
+                <div class="stat-card__top"><span class="stat-card__label">Total vacancies</span><span class="stat-card__icon">@SvgIcons.Icon("briefcase")</span></div>
+                <span class="stat-card__value">@total</span>
+                <span class="stat-card__foot">All roles ever published</span>
+            </div>
+            <div class="stat-card">
+                <div class="stat-card__top"><span class="stat-card__label">Open now</span><span class="stat-card__icon">@SvgIcons.Icon("check-circle")</span></div>
+                <span class="stat-card__value">@open</span>
+                <span class="stat-card__foot">Visible to candidates</span>
+            </div>
+            <div class="stat-card">
+                <div class="stat-card__top"><span class="stat-card__label">Applications</span><span class="stat-card__icon">@SvgIcons.Icon("users")</span></div>
+                <span class="stat-card__value">@totalApplications</span>
+                <span class="stat-card__foot">Across every vacancy</span>
+            </div>
+            <div class="stat-card stat-card--accent">
+                <div class="stat-card__top"><span class="stat-card__label">Awaiting review</span><span class="stat-card__icon">@SvgIcons.Icon("clock")</span></div>
+                <span class="stat-card__value">@pending</span>
+                <span class="stat-card__foot">New applications to read</span>
+            </div>
+        </div>
+
+        @if (paymentNeededForNext)
+        {
+            <div class="inline-note" style="margin-bottom: 20px; border-color: rgba(228,162,60,0.45); background: rgba(228,162,60,0.08);">
+                @SvgIcons.Icon("info")
+                <span><strong>Posting fee applies for your next vacancy.</strong> Your first @freePosts job posts are free and you have already posted @total. The next post requires a Khalti payment of <strong>Rs 0.01</strong> (1 paisa, test mode). You will be redirected to Khalti when you submit the form.</span>
+            </div>
+        }
+        else
+        {
+            <div class="inline-note" style="margin-bottom: 20px;">
+                @SvgIcons.Icon("info")
+                <span><strong>@freeRemaining free post@(freeRemaining == 1 ? "" : "s") remaining.</strong> Your first @freePosts job posts are free. After that, each new vacancy requires a Khalti payment of <strong>Rs 0.01</strong> (1 paisa, test mode).</span>
+            </div>
+        }
+
+        @if (total == 0)
+        {
+            <div class="empty-state">
+                <span class="empty-state__icon">@SvgIcons.Icon("briefcase")</span>
+                <h2>Your first vacancy is waiting</h2>
+                <p>Publish a role and it will appear in the public job search straight away. You can edit or close it at any time.</p>
+                <a class="btn btn--primary" asp-controller="Jobs" asp-action="Create">Post a vacancy</a>
+            </div>
+        }
+        else
+        {
+            <div class="job-list">
+                @foreach (var item in Model)
+                {
+                    var job = item.Job;
+                    <article class="job-row">
+                        <span class="company-logo company-logo--t@(job.Title.AvatarTone())" aria-hidden="true">@job.Title.Initials()</span>
+
+                        <div class="job-row__main">
+                            <h3 class="job-row__title">
+                                <a asp-controller="Jobs" asp-action="Details" asp-route-id="@job.Id">@job.Title</a>
+                            </h3>
+                            <p class="job-row__company">
+                                @(job.Category?.Name ?? "Uncategorised")
+                                <span> &middot; posted @job.CreatedAt.TimeAgo()</span>
+                            </p>
+                            <div class="job-meta">
+                                @if (job.IsOpen)
+                                {
+                                    <span class="badge badge--open">@SvgIcons.Icon("check") Open</span>
+                                }
+                                else if (job.IsExpired)
+                                {
+                                    <span class="badge badge--closed">Deadline passed</span>
+                                }
+                                else
+                                {
+                                    <span class="badge badge--closed">Draft / closed</span>
+                                }
+                                <span class="job-meta__item">@SvgIcons.Icon("pin") @job.Location</span>
+                                <span class="job-meta__item">@SvgIcons.Icon("users") @item.ApplicationCount application@(item.ApplicationCount == 1 ? "" : "s")</span>
+                                <span class="job-meta__item">@SvgIcons.Icon("clock") @job.DeadlineLabel()</span>
+                            </div>
+                        </div>
+
+                        <div class="job-row__side">
+                            <a class="btn btn--primary btn--sm" asp-controller="Applications" asp-action="ForJob" asp-route-id="@job.Id">
+                                Applicants
+                                @if (item.NewApplicationCount > 0)
+                                {
+                                    <span class="badge badge--amber">@item.NewApplicationCount new</span>
+                                }
+                            </a>
+                            <div class="btn-group">
+                                <a class="btn btn--outline btn--sm" asp-controller="Jobs" asp-action="Edit" asp-route-id="@job.Id">
+                                    @SvgIcons.Icon("edit", "icon--sm")
+                                    Edit
+                                </a>
+                                <a class="btn btn--ghost btn--sm" asp-controller="Jobs" asp-action="Delete" asp-route-id="@job.Id">
+                                    @SvgIcons.Icon("trash", "icon--sm")
+                                    Delete
+                                </a>
+                            </div>
+                        </div>
+                    </article>
+                }
+            </div>
+        }
+    </div>
+</section>

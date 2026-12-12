@@ -1,0 +1,157 @@
+@model JobApplicantsViewModel
+@{
+    ViewData["Title"] = "Applicants";
+    var job = Model.Job;
+    var pending = Model.Applications.Count(a => a.Status == ApplicationStatus.Pending);
+    var shortlisted = Model.Applications.Count(a => a.Status == ApplicationStatus.Shortlisted);
+    var accepted = Model.Applications.Count(a => a.Status == ApplicationStatus.Accepted);
+    var closed = Model.Applications.Count(a => a.Status is ApplicationStatus.Rejected or ApplicationStatus.Withdrawn);
+}
+
+<section class="page-hero page-hero--compact">
+    <div class="container page-hero__inner">
+        <ol class="breadcrumb">
+            <li><a asp-controller="Dashboard" asp-action="Company">Dashboard</a></li>
+            <li><a asp-controller="Jobs" asp-action="MyJobs">My vacancies</a></li>
+            <li>Applicants</li>
+        </ol>
+        <div class="row-between">
+            <div>
+                <span class="eyebrow">@(job.IsOpen ? "Open vacancy" : "Closed vacancy")</span>
+                <h1>Applicants for @job.Title</h1>
+                <p>@(job.Category?.Name ?? "Uncategorised") · @job.Location · @Model.Applications.Count applicant@(Model.Applications.Count == 1 ? "" : "s")</p>
+            </div>
+            <div class="btn-group">
+                <a class="btn btn--light" asp-controller="Jobs" asp-action="Details" asp-route-id="@job.Id">
+                    @SvgIcons.Icon("eye", "icon--sm")
+                    Public advert
+                </a>
+                <a class="btn btn--amber" asp-controller="Jobs" asp-action="Edit" asp-route-id="@job.Id">
+                    @SvgIcons.Icon("edit", "icon--sm")
+                    Edit vacancy
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="section section--tight">
+    <div class="container">
+        <div class="stat-grid">
+            <div class="stat-card">
+                <div class="stat-card__top"><span class="stat-card__label">Total applicants</span><span class="stat-card__icon">@SvgIcons.Icon("users")</span></div>
+                <span class="stat-card__value">@Model.Applications.Count</span>
+                <span class="stat-card__foot">For this vacancy</span>
+            </div>
+            <div class="stat-card">
+                <div class="stat-card__top"><span class="stat-card__label">Awaiting review</span><span class="stat-card__icon">@SvgIcons.Icon("clock")</span></div>
+                <span class="stat-card__value">@pending</span>
+                <span class="stat-card__foot">New or not yet actioned</span>
+            </div>
+            <div class="stat-card">
+                <div class="stat-card__top"><span class="stat-card__label">Shortlisted</span><span class="stat-card__icon">@SvgIcons.Icon("star")</span></div>
+                <span class="stat-card__value">@shortlisted</span>
+                <span class="stat-card__foot">@accepted accepted</span>
+            </div>
+            <div class="stat-card stat-card--accent">
+                <div class="stat-card__top"><span class="stat-card__label">Closed out</span><span class="stat-card__icon">@SvgIcons.Icon("check-circle")</span></div>
+                <span class="stat-card__value">@closed</span>
+                <span class="stat-card__foot">Rejected or withdrawn</span>
+            </div>
+        </div>
+
+        @if (Model.Applications.Count == 0)
+        {
+            <div class="empty-state">
+                <span class="empty-state__icon">@SvgIcons.Icon("users")</span>
+                <h2>No applications yet</h2>
+                <p>As soon as someone applies, their CV and cover note will appear here. Sharing the advert usually helps.</p>
+                <a class="btn btn--primary" asp-controller="Jobs" asp-action="Details" asp-route-id="@job.Id">View the public advert</a>
+            </div>
+        }
+        else
+        {
+            <div class="panel">
+                <div class="panel__head">
+                    <div>
+                        <h2>Candidate list</h2>
+                        <p>Update a status to keep the record accurate. Candidates see the change immediately.</p>
+                    </div>
+                    <span class="badge badge--teal">@Model.Applications.Count total</span>
+                </div>
+
+                <div class="app-list">
+                    @foreach (var application in Model.Applications)
+                    {
+                        <div class="app-row">
+                            <span class="avatar avatar--lg avatar--t@(application.SeekerName.AvatarTone())" aria-hidden="true">@application.SeekerName.Initials()</span>
+
+                            <div class="app-row__body">
+                                <p class="app-row__title">@application.SeekerName</p>
+                                <div class="app-row__meta">
+                                    <a href="mailto:@application.SeekerEmail">@application.SeekerEmail</a>
+                                    <span class="dot"></span>
+                                    <span>Applied @application.AppliedAt.ToString("dd MMM yyyy")</span>
+                                </div>
+
+                                @if (!string.IsNullOrWhiteSpace(application.SeekerHeadline))
+                                {
+                                    <p class="muted" style="font-size: 0.84rem; margin: 6px 0 0;">@application.SeekerHeadline</p>
+                                }
+
+                                @if (!string.IsNullOrWhiteSpace(application.SeekerSkills))
+                                {
+                                    <div class="chip-row mt-1">
+                                        @foreach (var skill in application.SeekerSkills.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).Take(6))
+                                        {
+                                            <span class="badge badge--muted">@skill</span>
+                                        }
+                                    </div>
+                                }
+
+                                @if (!string.IsNullOrWhiteSpace(application.CoverNote))
+                                {
+                                    <blockquote style="margin: 12px 0 0; padding: 12px 15px; border-left: 3px solid var(--teal-100); background: rgba(18,33,31,0.025); border-radius: 0 10px 10px 0; font-size: 0.85rem; color: var(--ink-soft);">
+                                        @application.CoverNote
+                                    </blockquote>
+                                }
+
+                                <div class="btn-group mt-2">
+                                    @if (application.HasCv)
+                                    {
+                                        <a class="btn btn--outline btn--sm" asp-controller="Applications" asp-action="DownloadCv" asp-route-id="@application.Id">
+                                            @SvgIcons.Icon("download", "icon--sm")
+                                            @application.CvOriginalName
+                                        </a>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge badge--muted">No CV attached</span>
+                                    }
+                                </div>
+                            </div>
+
+                            <div class="app-row__aside" style="min-width: 190px;">
+                                <partial name="_StatusBadge" model="application.Status" />
+                                <span class="app-row__date">Updated @application.UpdatedAt.TimeAgo()</span>
+
+                                @if (application.Status != ApplicationStatus.Withdrawn)
+                                {
+                                    <form asp-controller="Applications" asp-action="UpdateStatus" asp-route-id="@application.Id" method="post" class="stack stack--sm" style="align-items: stretch; margin-top: 4px;">
+                                        <select name="status" class="filter-select" aria-label="Application status">
+                                            @foreach (var status in Model.AllowedStatuses)
+                                            {
+                                                <option value="@status" selected="@(application.Status == status)">@status.ToDisplayName()</option>
+                                            }
+                                        </select>
+                                        <button type="submit" class="btn btn--primary btn--sm">Update status</button>
+                                    </form>
+                                }
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        }
+    </div>
+</section>

@@ -1,0 +1,42 @@
+@model Job
+@{
+    var companyName = Model.Company?.GetDisplayName() ?? "Hiring company";
+    var initials = companyName.Initials();
+    var tone = companyName.AvatarTone();
+    var daysLeft = (Model.Deadline.Date - DateTime.UtcNow.Date).Days;
+    var closingClass = daysLeft is >= 0 and <= 3 ? "closing closing--soon" : "closing";
+}
+<article class="job-card">
+    <div class="job-card__top">
+        <span class="company-logo company-logo--t@tone" aria-hidden="true">@initials</span>
+        @if (Model.IsOpen)
+        {
+            <span class="badge badge--open">@SvgIcons.Icon("check") Open</span>
+        }
+        else
+        {
+            <span class="badge badge--closed">Closed</span>
+        }
+    </div>
+
+    <div>
+        <h3 class="job-card__title">
+            <a asp-controller="Jobs" asp-action="Details" asp-route-id="@Model.Id">@Model.Title</a>
+        </h3>
+        <p class="job-card__company"><strong>@companyName</strong></p>
+    </div>
+
+    <div class="job-meta">
+        <span class="job-meta__item">@SvgIcons.Icon("pin") @Model.Location</span>
+        <span class="job-meta__item">@SvgIcons.Icon("briefcase") @Model.JobType.JobTypeLabel()</span>
+        @if (Model.Category is not null)
+        {
+            <span class="job-meta__item">@SvgIcons.Icon("grid") @Model.Category.Name</span>
+        }
+    </div>
+
+    <div class="job-card__foot">
+        <span class="salary">@Model.SalarySummary()</span>
+        <span class="@closingClass">@SvgIcons.Icon("clock") @Model.DeadlineLabel()</span>
+    </div>
+</article>

@@ -1,0 +1,209 @@
+@model JobSearchViewModel
+@{
+    ViewData["Title"] = "Find jobs";
+    var query = Model.Query;
+
+    Dictionary<string, string?> FilterRoute(params string[] skip)
+    {
+        var values = new Dictionary<string, string?>();
+        if (!string.IsNullOrWhiteSpace(query.Search) && !skip.Contains("q")) values["q"] = query.Search!;
+        if (query.CategoryId.HasValue && !skip.Contains("categoryId")) values["categoryId"] = query.CategoryId.Value.ToString();
+        if (!string.IsNullOrWhiteSpace(query.Location) && !skip.Contains("location")) values["location"] = query.Location!;
+        if (query.JobType.HasValue && !skip.Contains("jobType")) values["jobType"] = query.JobType.Value.ToString();
+        return values;
+    }
+
+    var pagerRoute = FilterRoute();
+    var selectedCategory = Model.Categories.FirstOrDefault(c => c.Id == query.CategoryId)?.Name;
+    var hasFilters = query.HasFilters;
+}
+
+<section class="page-hero page-hero--compact">
+    <div class="container page-hero__inner">
+        <ol class="breadcrumb">
+            <li><a asp-controller="Home" asp-action="Index">Home</a></li>
+            <li>Find jobs</li>
+        </ol>
+        <span class="eyebrow">@Model.Jobs.TotalCount open role@(Model.Jobs.TotalCount == 1 ? "" : "s")</span>
+        <h1>Work worth doing, in one place.</h1>
+        <p>Filter by what matters to you. Every role below is active, reviewed and accepting applications.</p>
+    </div>
+</section>
+
+<div class="container">
+    <div class="jobs-layout">
+        <aside>
+            <button type="button" class="btn btn--outline btn--sm mobile-filter-toggle mb-2" data-filter-toggle>
+                @SvgIcons.Icon("filter", "icon--sm")
+                Show filters
+            </button>
+
+            <form class="filter-card" id="jobFilters" asp-controller="Jobs" asp-action="Index" method="get">
+                <div class="filter-card__head">
+                    <h2>Filter vacancies</h2>
+                    @if (hasFilters)
+                    {
+                        <a asp-controller="Jobs" asp-action="Index">Clear all</a>
+                    }
+                </div>
+
+                <div class="filter-group">
+                    <label class="filter-title" for="filter-q">Keyword</label>
+                    <input class="filter-input" id="filter-q" type="search" name="q" value="@query.Search" placeholder="Title, skill, company" />
+                </div>
+
+                <div class="filter-group">
+                    <label class="filter-title" for="filter-category">Category</label>
+                    <select class="filter-select" id="filter-category" name="categoryId">
+                        <option value="">All categories</option>
+                        @foreach (var category in Model.Categories)
+                        {
+                            <option value="@category.Id" selected="@(query.CategoryId == category.Id)">@category.Name</option>
+                        }
+                    </select>
+                </div>
+
+                <div class="filter-group">
+                    <label class="filter-title" for="filter-location">Location</label>
+                    <select class="filter-select" id="filter-location" name="location">
+                        <option value="">Anywhere</option>
+                        @foreach (var location in Model.Locations)
+                        {
+                            <option value="@location" selected="@(string.Equals(query.Location, location, StringComparison.OrdinalIgnoreCase))">@location</option>
+                        }
+                    </select>
+                </div>
+
+                <div class="filter-group">
+                    <label class="filter-title" for="filter-type">Employment type</label>
+                    <select class="filter-select" id="filter-type" name="jobType">
+                        <option value="">Any type</option>
+                        @foreach (var type in Enum.GetValues<JobType>())
+                        {
+                            <option value="@type" selected="@(query.JobType == type)">@type.JobTypeLabel()</option>
+                        }
+                    </select>
+                </div>
+
+                <div class="filter-group">
+                    <button type="submit" class="btn btn--primary btn--block">
+                        @SvgIcons.Icon("search", "icon--sm")
+                        Apply filters
+                    </button>
+                </div>
+            </form>
+        </aside>
+
+        <div>
+            <div class="results-bar">
+                <p class="results-count">
+                    <strong>@Model.Jobs.TotalCount</strong> role@(Model.Jobs.TotalCount == 1 ? "" : "s") found
+                    @if (hasFilters)
+                    {
+                        <span> · filtered from all open vacancies</span>
+                    }
+                </p>
+                <div class="btn-group">
+                    @if (hasFilters)
+                    {
+                        <a class="btn btn--ghost btn--sm" asp-controller="Jobs" asp-action="Index">
+                            @SvgIcons.Icon("refresh", "icon--sm")
+                            Reset
+                        </a>
+                    }
+                    <a class="btn btn--outline btn--sm" asp-controller="Home" asp-action="Index">Home</a>
+                </div>
+            </div>
+
+            @if (hasFilters)
+            {
+                <div class="active-filters">
+                    @if (!string.IsNullOrWhiteSpace(query.Search))
+                    {
+                        <span class="active-filter">
+                            “@query.Search”
+                            <a asp-controller="Jobs" asp-action="Index" asp-all-route-data="@FilterRoute("q")" aria-label="Remove keyword filter">@SvgIcons.Icon("close")</a>
+                        </span>
+                    }
+                    @if (query.CategoryId.HasValue)
+                    {
+                        <span class="active-filter">
+                            @selectedCategory
+                            <a asp-controller="Jobs" asp-action="Index" asp-all-route-data="@FilterRoute("categoryId")" aria-label="Remove category filter">@SvgIcons.Icon("close")</a>
+                        </span>
+                    }
+                    @if (!string.IsNullOrWhiteSpace(query.Location))
+                    {
+                        <span class="active-filter">
+                            @query.Location
+                            <a asp-controller="Jobs" asp-action="Index" asp-all-route-data="@FilterRoute("location")" aria-label="Remove location filter">@SvgIcons.Icon("close")</a>
+                        </span>
+                    }
+                    @if (query.JobType.HasValue)
+                    {
+                        <span class="active-filter">
+                            @query.JobType.Value.JobTypeLabel()
+                            <a asp-controller="Jobs" asp-action="Index" asp-all-route-data="@FilterRoute("jobType")" aria-label="Remove employment type filter">@SvgIcons.Icon("close")</a>
+                        </span>
+                    }
+                </div>
+            }
+
+            @if (Model.Jobs.Count == 0)
+            {
+                <div class="empty-state">
+                    <span class="empty-state__icon">@SvgIcons.Icon("search")</span>
+                    <h2>No vacancies match those filters</h2>
+                    <p>Try a broader keyword, a different location, or clear the filters to see every open role.</p>
+                    <a class="btn btn--primary" asp-controller="Jobs" asp-action="Index">Clear filters</a>
+                </div>
+            }
+            else
+            {
+                <div class="job-list">
+                    @foreach (var job in Model.Jobs)
+                    {
+                        var companyName = job.Company?.GetDisplayName() ?? "Hiring company";
+                        <article class="job-row">
+                            <span class="company-logo company-logo--t@(companyName.AvatarTone())" aria-hidden="true">@companyName.Initials()</span>
+
+                            <div class="job-row__main">
+                                <h3 class="job-row__title">
+                                    <a asp-controller="Jobs" asp-action="Details" asp-route-id="@job.Id">@job.Title</a>
+                                </h3>
+                                <p class="job-row__company">
+                                    @companyName
+                                    @if (job.Category is not null)
+                                    {
+                                        <span> · @job.Category.Name</span>
+                                    }
+                                </p>
+                                <div class="job-meta">
+                                    <span class="job-meta__item">@SvgIcons.Icon("pin") @job.Location</span>
+                                    <span class="job-meta__item">@SvgIcons.Icon("briefcase") @job.JobType.JobTypeLabel()</span>
+                                    <span class="job-meta__item @(job.Deadline.Date.AddDays(-3) <= DateTime.UtcNow.Date ? "closing--soon" : "")">
+                                        @SvgIcons.Icon("clock") @job.DeadlineLabel()
+                                    </span>
+                                </div>
+                            </div>
+
+                            <div class="job-row__side">
+                                <span class="job-row__salary">@job.SalarySummary()</span>
+                                <a class="btn btn--outline btn--sm" asp-controller="Jobs" asp-action="Details" asp-route-id="@job.Id">
+                                    View role
+                                    @SvgIcons.Icon("arrow-right", "icon--sm")
+                                </a>
+                                <span class="job-row__date">Posted @job.CreatedAt.TimeAgo()</span>
+                            </div>
+                        </article>
+                    }
+                </div>
+
+                var pagination = PaginationViewModel.From(Model.Jobs, "Index", "Jobs", pagerRoute);
+                <partial name="_Pager" model="pagination" />
+            }
+        </div>
+    </div>
+</div>
+
+<div style="height: 84px;"></div>

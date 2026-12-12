@@ -1,0 +1,221 @@
+@model RegisterPageViewModel
+@{
+    ViewData["Title"] = "Create an account";
+    ViewData["HideFooter"] = true;
+    var seekerTab = !string.Equals(Model.ActiveTab, "company", StringComparison.OrdinalIgnoreCase);
+}
+
+<section class="auth-page">
+    <div class="container">
+        <div class="auth-shell">
+            <aside class="auth-visual">
+                <a class="brand" asp-controller="Home" asp-action="Index">
+                    <span class="brand__mark" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M5 19V5h13M5 12h9M5 19h13" />
+                        </svg>
+                    </span>
+                    <span class="brand__text">
+                        <strong>Elevate</strong>
+                        <small>Workforce Solutions</small>
+                    </span>
+                </a>
+
+                <span class="eyebrow eyebrow--light">Join Elevate</span>
+                <h2>One account. <em>A calmer search.</em></h2>
+                <p>Whether you are looking for your next role or your next hire, everything starts here.</p>
+
+                <ul class="auth-benefits">
+                    <li>
+                        <span class="icon-wrap">@SvgIcons.Icon("user")</span>
+                        <span><strong>Job seekers</strong><span>Apply once, attach a PDF CV and follow every status change.</span></span>
+                    </li>
+                    <li>
+                        <span class="icon-wrap">@SvgIcons.Icon("building")</span>
+                        <span><strong>Companies</strong><span>Publish vacancies and manage applicants from one dashboard.</span></span>
+                    </li>
+                    <li>
+                        <span class="icon-wrap">@SvgIcons.Icon("shield")</span>
+                        <span><strong>Safe and simple</strong><span>Verified accounts, private CVs and no advertising trackers.</span></span>
+                    </li>
+                </ul>
+
+                <blockquote class="auth-quote">
+                    “We filled two roles in a week — and actually enjoyed the process.”
+                    <footer>— Niraj S., TechNepal Solutions</footer>
+                </blockquote>
+            </aside>
+
+            <div class="auth-form-side">
+                <div class="auth-head">
+                    <h1>Create an account</h1>
+                    <p>Already registered? <a asp-controller="Account" asp-action="Login">Sign in instead</a></p>
+                </div>
+
+                <div class="tabs" role="tablist" aria-label="Account type">
+                    <button type="button" class="tab @(seekerTab ? "is-active" : "")" data-tab-target="seekerPanel" role="tab" aria-selected="@(seekerTab ? "true" : "false")">
+                        I am looking for work
+                    </button>
+                    <button type="button" class="tab @(seekerTab ? "" : "is-active")" data-tab-target="companyPanel" role="tab" aria-selected="@(seekerTab ? "false" : "true")">
+                        I am hiring
+                    </button>
+                </div>
+
+                <!-- Job seeker registration -->
+                <div data-tab-panel="seekerPanel" style="@(seekerTab ? "" : "display:none")">
+                    <form asp-controller="Account" asp-action="RegisterSeeker" method="post" class="auth-form" novalidate>
+                        <div asp-validation-summary="ModelOnly" class="validation-summary-errors"></div>
+
+                        <div class="form-grid">
+                            <div class="field field--full">
+                                <label for="seekerFullName">Full name</label>
+                                <input id="seekerFullName" name="FullName" value="@Model.Seeker.FullName" class="input" autocomplete="name" placeholder="e.g. Aarav Sharma" />
+                                @Html.ValidationMessage("FullName", null, new { @class = "field-error" })
+                            </div>
+
+                            <div class="field field--full">
+                                <label for="seekerEmail">Email address</label>
+                                <input id="seekerEmail" name="Email" value="@Model.Seeker.Email" class="input" type="email" autocomplete="email" placeholder="you@@example.com" />
+                                @Html.ValidationMessage("Email", null, new { @class = "field-error" })
+                            </div>
+
+                            <div class="field field--full">
+                                <label for="seekerHeadline">Professional headline <span class="muted">(optional)</span></label>
+                                <input id="seekerHeadline" name="Headline" value="@Model.Seeker.Headline" class="input" placeholder="e.g. Frontend developer with 3 years' experience" />
+                                @Html.ValidationMessage("Headline", null, new { @class = "field-error" })
+                            </div>
+
+                            <div class="field field--full">
+                                <label for="seekerSkills">Key skills <span class="muted">(optional)</span></label>
+                                <input id="seekerSkills" name="Skills" value="@Model.Seeker.Skills" class="input" placeholder="e.g. C#, JavaScript, SQL, communication" />
+                                @Html.ValidationMessage("Skills", null, new { @class = "field-error" })
+                            </div>
+
+                            <div class="field">
+                                <label for="seekerPassword">Password</label>
+                                <input id="seekerPassword" name="Password" class="input" type="password" autocomplete="new-password" placeholder="At least 8 characters" />
+                                @Html.ValidationMessage("Password", null, new { @class = "field-error" })
+                            </div>
+
+                            <div class="field">
+                                <label for="seekerConfirm">Confirm password</label>
+                                <input id="seekerConfirm" name="ConfirmPassword" class="input" type="password" autocomplete="new-password" placeholder="Repeat your password" />
+                                @Html.ValidationMessage("ConfirmPassword", null, new { @class = "field-error" })
+                            </div>
+
+                            <div class="field field--full">
+                                <label class="checkbox">
+                                    <input type="checkbox" name="AcceptTerms" value="true" @(Model.Seeker.AcceptTerms ? "checked" : null) />
+                                    <span>I agree to the <a asp-controller="Home" asp-action="Privacy">privacy notice</a> and the reasonable use of my account details.</span>
+                                </label>
+                                @Html.ValidationMessage("AcceptTerms", null, new { @class = "field-error" })
+                            </div>
+                        </div>
+
+                        <p class="hint mt-1">Use at least 8 characters with an uppercase letter, a lowercase letter, a number and a symbol.</p>
+
+                        <button type="submit" class="btn btn--primary btn--block btn--lg mt-2">
+                            Create seeker account
+                            @SvgIcons.Icon("arrow-right", "icon--sm")
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Company registration -->
+                <div data-tab-panel="companyPanel" style="@(seekerTab ? "display:none" : "")">
+                    <form asp-controller="Account" asp-action="RegisterCompany" method="post" class="auth-form" novalidate>
+                        <div asp-validation-summary="ModelOnly" class="validation-summary-errors"></div>
+
+                        <div class="form-grid">
+                            <div class="field">
+                                <label for="companyContactName">Contact name</label>
+                                <input id="companyContactName" name="FullName" value="@Model.Company.FullName" class="input" autocomplete="name" placeholder="e.g. Niraj Shrestha" />
+                                @Html.ValidationMessage("FullName", null, new { @class = "field-error" })
+                            </div>
+
+                            <div class="field">
+                                <label for="companyName">Company name</label>
+                                <input id="companyName" name="CompanyName" value="@Model.Company.CompanyName" class="input" autocomplete="organization" placeholder="e.g. TechNepal Solutions" />
+                                @Html.ValidationMessage("CompanyName", null, new { @class = "field-error" })
+                            </div>
+
+                            <div class="field field--full">
+                                <label for="companyEmail">Work email address</label>
+                                <input id="companyEmail" name="Email" value="@Model.Company.Email" class="input" type="email" autocomplete="email" placeholder="you@@company.com" />
+                                @Html.ValidationMessage("Email", null, new { @class = "field-error" })
+                            </div>
+
+                            <div class="field">
+                                <label for="companyLocation">Head office location</label>
+                                <input id="companyLocation" name="Location" value="@Model.Company.Location" class="input" placeholder="e.g. Kathmandu" />
+                                @Html.ValidationMessage("Location", null, new { @class = "field-error" })
+                            </div>
+
+                            <div class="field">
+                                <label for="companyWebsite">Website <span class="muted">(optional)</span></label>
+                                <input id="companyWebsite" name="Website" value="@Model.Company.Website" class="input" type="url" placeholder="https://" />
+                                @Html.ValidationMessage("Website", null, new { @class = "field-error" })
+                            </div>
+
+                            <div class="field field--full">
+                                <label for="companyDescription">About the company <span class="muted">(optional)</span></label>
+                                <textarea id="companyDescription" name="Description" class="textarea" rows="3" placeholder="A sentence or two about what you do and who you hire.">@Model.Company.Description</textarea>
+                                @Html.ValidationMessage("Description", null, new { @class = "field-error" })
+                            </div>
+
+                            <div class="field">
+                                <label for="companyPassword">Password</label>
+                                <input id="companyPassword" name="Password" class="input" type="password" autocomplete="new-password" placeholder="At least 8 characters" />
+                                @Html.ValidationMessage("Password", null, new { @class = "field-error" })
+                            </div>
+
+                            <div class="field">
+                                <label for="companyConfirm">Confirm password</label>
+                                <input id="companyConfirm" name="ConfirmPassword" class="input" type="password" autocomplete="new-password" placeholder="Repeat your password" />
+                                @Html.ValidationMessage("ConfirmPassword", null, new { @class = "field-error" })
+                            </div>
+
+                            <div class="field field--full">
+                                <label class="checkbox">
+                                    <input type="checkbox" name="AcceptTerms" value="true" @(Model.Company.AcceptTerms ? "checked" : null) />
+                                    <span>I agree to the <a asp-controller="Home" asp-action="Privacy">privacy notice</a> and confirm I am authorised to hire on behalf of this company.</span>
+                                </label>
+                                @Html.ValidationMessage("AcceptTerms", null, new { @class = "field-error" })
+                            </div>
+                        </div>
+
+                        <p class="hint mt-1">Use at least 8 characters with an uppercase letter, a lowercase letter, a number and a symbol.</p>
+
+                        <button type="submit" class="btn btn--primary btn--block btn--lg mt-2">
+                            Create company account
+                            @SvgIcons.Icon("arrow-right", "icon--sm")
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <script>
+        (function () {
+            var tabs = document.querySelectorAll('[data-tab-target]');
+            var panels = document.querySelectorAll('[data-tab-panel]');
+            tabs.forEach(function (tab) {
+                tab.addEventListener('click', function () {
+                    tabs.forEach(function (other) {
+                        other.classList.remove('is-active');
+                        other.setAttribute('aria-selected', 'false');
+                    });
+                    tab.classList.add('is-active');
+                    tab.setAttribute('aria-selected', 'true');
+
+                    panels.forEach(function (panel) {
+                        panel.style.display = panel.getAttribute('data-tab-panel') === tab.getAttribute('data-tab-target') ? '' : 'none';
+                    });
+                });
+            });
+        })();
+    </script>
+}

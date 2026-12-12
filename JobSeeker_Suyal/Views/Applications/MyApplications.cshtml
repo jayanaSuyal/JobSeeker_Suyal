@@ -1,0 +1,132 @@
+@model MyApplicationsViewModel
+@{
+    ViewData["Title"] = "My applications";
+    var activeCount = Model.Pending + Model.Shortlisted;
+}
+
+<section class="page-hero page-hero--compact">
+    <div class="container page-hero__inner">
+        <ol class="breadcrumb">
+            <li><a asp-controller="Dashboard" asp-action="Seeker">Dashboard</a></li>
+            <li>My applications</li>
+        </ol>
+        <div class="row-between">
+            <div>
+                <span class="eyebrow">Your progress</span>
+                <h1>My applications</h1>
+                <p>Every role you have applied for, with the latest status from the employer.</p>
+            </div>
+            <a class="btn btn--amber btn--lg" asp-controller="Jobs" asp-action="Index">
+                @SvgIcons.Icon("search", "icon--sm")
+                Find more roles
+            </a>
+        </div>
+    </div>
+</section>
+
+<section class="section section--tight">
+    <div class="container">
+        <div class="stat-grid">
+            <div class="stat-card">
+                <div class="stat-card__top"><span class="stat-card__label">Total applications</span><span class="stat-card__icon">@SvgIcons.Icon("document")</span></div>
+                <span class="stat-card__value">@Model.Total</span>
+                <span class="stat-card__foot">@Model.Withdrawn withdrawn</span>
+            </div>
+            <div class="stat-card">
+                <div class="stat-card__top"><span class="stat-card__label">Pending</span><span class="stat-card__icon">@SvgIcons.Icon("clock")</span></div>
+                <span class="stat-card__value">@Model.Pending</span>
+                <span class="stat-card__foot">Waiting for a first read</span>
+            </div>
+            <div class="stat-card">
+                <div class="stat-card__top"><span class="stat-card__label">Shortlisted</span><span class="stat-card__icon">@SvgIcons.Icon("star")</span></div>
+                <span class="stat-card__value">@Model.Shortlisted</span>
+                <span class="stat-card__foot">@activeCount active in total</span>
+            </div>
+            <div class="stat-card stat-card--accent">
+                <div class="stat-card__top"><span class="stat-card__label">Accepted</span><span class="stat-card__icon">@SvgIcons.Icon("check-circle")</span></div>
+                <span class="stat-card__value">@Model.Accepted</span>
+                <span class="stat-card__foot">@Model.Rejected not successful</span>
+            </div>
+        </div>
+
+        @if (Model.Applications.Count == 0)
+        {
+            <div class="empty-state">
+                <span class="empty-state__icon">@SvgIcons.Icon("document")</span>
+                <h2>No applications yet</h2>
+                <p>When you apply for a role it will appear here, along with its status and the CV you sent. Start with the newest vacancies.</p>
+                <a class="btn btn--primary" asp-controller="Jobs" asp-action="Index">Browse vacancies</a>
+            </div>
+        }
+        else
+        {
+            <div class="panel">
+                <div class="panel__head">
+                    <div>
+                        <h2>Application history</h2>
+                        <p>Newest first · @Model.Total record@(Model.Total == 1 ? "" : "s")</p>
+                    </div>
+                    <span class="badge badge--teal">@Model.Pending pending</span>
+                </div>
+
+                <div class="app-list">
+                    @foreach (var application in Model.Applications)
+                    {
+                        var canWithdraw = application.Status is ApplicationStatus.Pending or ApplicationStatus.UnderReview or ApplicationStatus.Shortlisted;
+                        <div class="app-row">
+                            <span class="company-logo company-logo--t@(application.CompanyName.AvatarTone())" aria-hidden="true">@application.CompanyName.Initials()</span>
+
+                            <div class="app-row__body">
+                                <p class="app-row__title">
+                                    <a asp-controller="Jobs" asp-action="Details" asp-route-id="@application.JobId">@application.JobTitle</a>
+                                </p>
+                                <div class="app-row__meta">
+                                    <span>@application.CompanyName</span>
+                                    <span class="dot"></span>
+                                    <span>@(application.CompanyLocation ?? "Nepal")</span>
+                                    <span class="dot"></span>
+                                    <span>Applied @application.AppliedAt.ToString("dd MMM yyyy")</span>
+                                </div>
+
+                                @if (!string.IsNullOrWhiteSpace(application.CoverNote))
+                                {
+                                    <p class="muted" style="font-size: 0.83rem; margin: 8px 0 0;">
+                                        “@application.CoverNote.Truncate(160)”
+                                    </p>
+                                }
+
+                                <div class="btn-group mt-1">
+                                    @if (application.HasCv)
+                                    {
+                                        <a class="btn btn--outline btn--sm" asp-controller="Applications" asp-action="DownloadCv" asp-route-id="@application.Id">
+                                            @SvgIcons.Icon("download", "icon--sm")
+                                            My CV
+                                        </a>
+                                    }
+                                    <a class="btn btn--ghost btn--sm" asp-controller="Jobs" asp-action="Details" asp-route-id="@application.JobId">
+                                        View vacancy
+                                    </a>
+                                    @if (canWithdraw)
+                                    {
+                                        <form asp-controller="Applications" asp-action="Withdraw" asp-route-id="@application.Id" method="post" data-confirm="Withdraw this application? The employer will see that you are no longer interested.">
+                                            <button type="submit" class="btn btn--ghost btn--sm">Withdraw</button>
+                                        </form>
+                                    }
+                                </div>
+                            </div>
+
+                            <div class="app-row__aside">
+                                <partial name="_StatusBadge" model="application.Status" />
+                                @if (!application.IsJobOpen)
+                                {
+                                    <span class="badge badge--closed">Vacancy closed</span>
+                                }
+                                <span class="app-row__date">Updated @application.UpdatedAt.TimeAgo()</span>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        }
+    </div>
+</section>

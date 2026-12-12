@@ -1,0 +1,33 @@
+﻿@model JobFormPageViewModel
+@{
+    ViewData["Title"] = "Post a vacancy";
+}
+
+<section class="page-hero page-hero--compact">
+    <div class="container page-hero__inner">
+        <ol class="breadcrumb">
+            <li><a asp-controller="Dashboard" asp-action="Company">Dashboard</a></li>
+            <li><a asp-controller="Jobs" asp-action="MyJobs">My vacancies</a></li>
+            <li>Post a vacancy</li>
+        </ol>
+        <span class="eyebrow">New vacancy</span>
+        <h1>Tell candidates what the work really is.</h1>
+        <p>A specific, honest advert saves everyone time. You can edit or close this role at any point.</p>
+        @if (!Model.IsEdit && Model.RequiresPayment)
+        {
+            <p class="mt-2"><span class="badge badge--amber">Posting fee applies (Khalti test): Rs @(Model.PaymentAmountPaisa / 100.0m)</span></p>
+        }
+    </div>
+</section>
+
+<section class="section">
+    <div class="container container--narrow">
+        <div class="form-card">
+            <partial name="_JobForm" model="Model" />
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

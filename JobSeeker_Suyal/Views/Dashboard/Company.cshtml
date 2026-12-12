@@ -1,0 +1,212 @@
+@model CompanyDashboardViewModel
+@{
+    ViewData["Title"] = "Company dashboard";
+    var company = Model.Company;
+    var name = company.GetDisplayName();
+}
+
+<section class="dash-page">
+    <div class="container">
+        <div class="dash-head">
+            <div class="dash-head__identity">
+                <span class="avatar avatar--xl avatar--t@(name.AvatarTone())" aria-hidden="true">@name.Initials()</span>
+                <div>
+                    <span class="eyebrow" style="margin-bottom: 6px;">Company dashboard</span>
+                    <h1>Good to see you, @company.FullName.Split(' ').First().</h1>
+                    <p>@name · @company.Location · @company.AccountType account</p>
+                </div>
+            </div>
+            <div class="dash-head__actions">
+                <a class="btn btn--outline" asp-controller="Jobs" asp-action="MyJobs">All vacancies</a>
+                <a class="btn btn--primary" asp-controller="Jobs" asp-action="Create">
+                    @SvgIcons.Icon("plus", "icon--sm")
+                    Post a vacancy
+                </a>
+            </div>
+        </div>
+
+        <div class="stat-grid">
+            <div class="stat-card">
+                <div class="stat-card__top"><span class="stat-card__label">Active vacancies</span><span class="stat-card__icon">@SvgIcons.Icon("briefcase")</span></div>
+                <span class="stat-card__value">@Model.ActiveJobs</span>
+                <span class="stat-card__foot">@Model.TotalJobs published in total</span>
+            </div>
+            <div class="stat-card">
+                <div class="stat-card__top"><span class="stat-card__label">Applications</span><span class="stat-card__icon">@SvgIcons.Icon("users")</span></div>
+                <span class="stat-card__value">@Model.TotalApplications</span>
+                <span class="stat-card__foot">Across every vacancy</span>
+            </div>
+            <div class="stat-card">
+                <div class="stat-card__top"><span class="stat-card__label">Awaiting review</span><span class="stat-card__icon">@SvgIcons.Icon("clock")</span></div>
+                <span class="stat-card__value">@Model.PendingApplications</span>
+                <span class="stat-card__foot">New applications</span>
+            </div>
+            <div class="stat-card stat-card--accent">
+                <div class="stat-card__top"><span class="stat-card__label">Shortlisted</span><span class="stat-card__icon">@SvgIcons.Icon("star")</span></div>
+                <span class="stat-card__value">@Model.ShortlistedApplications</span>
+                <span class="stat-card__foot">@Model.AcceptedApplications accepted</span>
+            </div>
+        </div>
+
+        <div class="dash-grid">
+            <div class="dash-stack">
+                <div class="panel">
+                    <div class="panel__head">
+                        <div>
+                            <h2>Your vacancies</h2>
+                            <p>Newest first · tap a role to review its applicants</p>
+                        </div>
+                        <a asp-controller="Jobs" asp-action="MyJobs">Manage all</a>
+                    </div>
+
+                    @if (Model.Jobs.Count == 0)
+                    {
+                        <div class="panel__body">
+                            <div class="empty-state" style="padding: 36px 20px;">
+                                <span class="empty-state__icon">@SvgIcons.Icon("briefcase")</span>
+                                <h2>No vacancies yet</h2>
+                                <p>Publish your first role to start receiving applications.</p>
+                                <a class="btn btn--primary" asp-controller="Jobs" asp-action="Create">Post a vacancy</a>
+                            </div>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="job-mini-list">
+                            @foreach (var item in Model.Jobs.Take(5))
+                            {
+                                var job = item.Job;
+                                <div class="job-mini">
+                                    <span class="company-logo company-logo--t@(job.Title.AvatarTone())" aria-hidden="true">@job.Title.Initials()</span>
+                                    <div class="job-mini__body">
+                                        <p class="job-mini__title">
+                                            <a asp-controller="Jobs" asp-action="Details" asp-route-id="@job.Id">@job.Title</a>
+                                        </p>
+                                        <div class="job-mini__meta">
+                                            @if (job.IsOpen)
+                                            {
+                                                <span class="badge badge--open">Open</span>
+                                            }
+                                            else
+                                            {
+                                                <span class="badge badge--closed">Closed</span>
+                                            }
+                                            <span>@job.DeadlineLabel()</span>
+                                        </div>
+                                    </div>
+                                    <div class="job-mini__count">
+                                        <strong>@item.ApplicationCount</strong> applicant@(item.ApplicationCount == 1 ? "" : "s")
+                                        <br />
+                                        <a asp-controller="Applications" asp-action="ForJob" asp-route-id="@job.Id">Review →</a>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    }
+                </div>
+
+                <div class="panel">
+                    <div class="panel__head">
+                        <div>
+                            <h2>Recent applications</h2>
+                            <p>The five latest people who applied to your roles</p>
+                        </div>
+                    </div>
+
+                    @if (Model.RecentApplications.Count == 0)
+                    {
+                        <div class="panel__body">
+                            <p class="muted" style="margin: 0;">No applications have arrived yet. A clear advert with a salary range usually helps.</p>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="app-list">
+                            @foreach (var application in Model.RecentApplications)
+                            {
+                                <div class="app-row">
+                                    <span class="avatar avatar--sm avatar--t@(application.SeekerName.AvatarTone())" aria-hidden="true">@application.SeekerName.Initials()</span>
+                                    <div class="app-row__body">
+                                        <p class="app-row__title">@application.SeekerName</p>
+                                        <div class="app-row__meta">
+                                            <span>@application.JobTitle</span>
+                                            <span class="dot"></span>
+                                            <span>@application.AppliedAt.TimeAgo()</span>
+                                        </div>
+                                    </div>
+                                    <div class="app-row__aside">
+                                        <partial name="_StatusBadge" model="application.Status" />
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <div class="dash-stack">
+                <div class="panel">
+                    <div class="panel__head">
+                        <h2>Hiring funnel</h2>
+                    </div>
+                    <div class="panel__body">
+                        @{
+                            var funnelTotal = Math.Max(Model.TotalApplications, 1);
+                            var stages = new[]
+                            {
+                                ("New", Model.PendingApplications, "var(--amber)"),
+                                ("Shortlisted", Model.ShortlistedApplications, "var(--lilac)"),
+                                ("Accepted", Model.AcceptedApplications, "var(--success)")
+                            };
+                        }
+                        <div class="stack stack--sm">
+                            @foreach (var stage in stages)
+                            {
+                                <div>
+                                    <div class="row-between" style="margin-bottom: 5px;">
+                                        <span style="font-size: 0.82rem; font-weight: 600;">@stage.Item1</span>
+                                        <span class="muted" style="font-size: 0.78rem;">@stage.Item2 of @Model.TotalApplications</span>
+                                    </div>
+                                    <div style="height: 8px; border-radius: 999px; background: rgba(18,33,31,0.07); overflow: hidden;">
+                                        <div style="height: 100%; width: @(Math.Round(stage.Item2 * 100.0 / funnelTotal))%; background: @stage.Item3; border-radius: 999px;"></div>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                        <p class="hint mt-2">Keep statuses current so candidates know where they stand.</p>
+                    </div>
+                </div>
+
+                <div class="panel">
+                    <div class="panel__head">
+                        <h2>Company profile</h2>
+                        <a asp-controller="Account" asp-action="Register">Edit</a>
+                    </div>
+                    <div class="panel__body">
+                        <div class="company-card__head">
+                            <span class="company-logo company-logo--t@(name.AvatarTone())" aria-hidden="true">@name.Initials()</span>
+                            <div>
+                                <strong>@name</strong>
+                                <span>@company.Location</span>
+                            </div>
+                        </div>
+                        @if (!string.IsNullOrWhiteSpace(company.Description))
+                        {
+                            <p style="font-size: 0.85rem; color: var(--muted);">@company.Description.Truncate(180)</p>
+                        }
+                        <ul class="company-card__list">
+                            <li>@SvgIcons.Icon("mail") @company.Email</li>
+                            @if (!string.IsNullOrWhiteSpace(company.Website))
+                            {
+                                <li>@SvgIcons.Icon("globe") <a href="@company.Website" target="_blank" rel="noopener noreferrer">@company.Website</a></li>
+                            }
+                            <li>@SvgIcons.Icon("calendar") Member since @company.CreatedAt.ToString("MMM yyyy")</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<div style="height: 64px;"></div>

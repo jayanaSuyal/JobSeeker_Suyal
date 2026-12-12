@@ -1,0 +1,103 @@
+@model LoginViewModel
+@{
+    ViewData["Title"] = "Sign in";
+    ViewData["HideFooter"] = true;
+}
+
+<section class="auth-page">
+    <div class="container">
+        <div class="auth-shell">
+            <aside class="auth-visual">
+                <a class="brand" asp-controller="Home" asp-action="Index">
+                    <span class="brand__mark" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M5 19V5h13M5 12h9M5 19h13" />
+                        </svg>
+                    </span>
+                    <span class="brand__text">
+                        <strong>Elevate</strong>
+                        <small>Workforce Solutions</small>
+                    </span>
+                </a>
+
+                <span class="eyebrow eyebrow--light">Welcome back</span>
+                <h2>Pick up exactly <em>where you left off.</em></h2>
+                <p>Your applications, shortlists and hiring decisions are waiting in your dashboard.</p>
+
+                <ul class="auth-benefits">
+                    <li>
+                        <span class="icon-wrap">@SvgIcons.Icon("shield")</span>
+                        <span><strong>Private by default</strong><span>Your CV is only shared with companies you apply to.</span></span>
+                    </li>
+                    <li>
+                        <span class="icon-wrap">@SvgIcons.Icon("chart")</span>
+                        <span><strong>Everything in one view</strong><span>Track progress without chasing emails.</span></span>
+                    </li>
+                    <li>
+                        <span class="icon-wrap">@SvgIcons.Icon("users")</span>
+                        <span><strong>Built for both sides</strong><span>Seekers and employers get tools that respect their time.</span></span>
+                    </li>
+                </ul>
+
+                <blockquote class="auth-quote">
+                    “The first portal where I could see exactly what stage my application was at.”
+                    <footer>— Priya G., job seeker</footer>
+                </blockquote>
+            </aside>
+
+            <div class="auth-form-side">
+                <div class="auth-head">
+                    <h1>Sign in</h1>
+                    <p>New to Elevate? <a asp-controller="Account" asp-action="Register">Create an account</a></p>
+                </div>
+
+                <form asp-controller="Account" asp-action="Login" method="post" class="auth-form" novalidate>
+                    <input type="hidden" asp-for="ReturnUrl" />
+                    <div asp-validation-summary="ModelOnly" class="validation-summary-errors"></div>
+
+                    <div class="form-grid">
+                        <div class="field field--full">
+                            <label asp-for="Email">Email address</label>
+                            <input asp-for="Email" class="input" type="email" autocomplete="email" placeholder="you@@example.com" autofocus />
+                            <span asp-validation-for="Email" class="field-error"></span>
+                        </div>
+
+                        <div class="field field--full">
+                            <label asp-for="Password">Password</label>
+                            <input asp-for="Password" class="input" type="password" autocomplete="current-password" placeholder="Your password" />
+                            <span asp-validation-for="Password" class="field-error"></span>
+                        </div>
+
+                        <div class="field field--full">
+                            <label class="checkbox">
+                                <input asp-for="RememberMe" type="checkbox" />
+                                <span>Keep me signed in for 8 hours</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn--primary btn--block btn--lg mt-2">
+                        Sign in
+                        @SvgIcons.Icon("arrow-right", "icon--sm")
+                    </button>
+                </form>
+
+                <div class="demo-box">
+                    <h3>Demo accounts</h3>
+                    <ul class="demo-list">
+                        <li><span>Job seeker</span><code>seeker1@test.com / Seeker@@123</code></li>
+                        <li><span>Company</span><code>companya@test.com / Company@@123</code></li>
+                        <li><span>Administrator</span><code>admin@elevate.test / Admin@@123</code></li>
+                    </ul>
+                </div>
+
+                <div class="auth-divider">or</div>
+
+                <a class="btn btn--outline btn--block" asp-controller="Jobs" asp-action="Index">
+                    @SvgIcons.Icon("search", "icon--sm")
+                    Browse vacancies without an account
+                </a>
+            </div>
+        </div>
+    </div>
+</section>

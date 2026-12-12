@@ -1,0 +1,220 @@
+@model SeekerDashboardViewModel
+@{
+    ViewData["Title"] = "Job seeker dashboard";
+    var seeker = Model.JobSeeker;
+    var name = seeker.GetDisplayName();
+}
+
+<section class="dash-page">
+    <div class="container">
+        <div class="dash-head">
+            <div class="dash-head__identity">
+                <span class="avatar avatar--xl avatar--t@(name.AvatarTone())" aria-hidden="true">@name.Initials()</span>
+                <div>
+                    <span class="eyebrow" style="margin-bottom: 6px;">Job seeker dashboard</span>
+                    <h1>Welcome back, @name.Split(' ').First().</h1>
+                    <p>@(string.IsNullOrWhiteSpace(seeker.Headline) ? "Add a professional headline to stand out." : seeker.Headline)</p>
+                </div>
+            </div>
+            <div class="dash-head__actions">
+                <a class="btn btn--outline" asp-controller="Applications" asp-action="MyApplications">All applications</a>
+                <a class="btn btn--primary" asp-controller="Jobs" asp-action="Index">
+                    @SvgIcons.Icon("search", "icon--sm")
+                    Find jobs
+                </a>
+            </div>
+        </div>
+
+        <div class="stat-grid">
+            <div class="stat-card">
+                <div class="stat-card__top"><span class="stat-card__label">Applications</span><span class="stat-card__icon">@SvgIcons.Icon("document")</span></div>
+                <span class="stat-card__value">@Model.TotalApplications</span>
+                <span class="stat-card__foot">Roles you have applied to</span>
+            </div>
+            <div class="stat-card">
+                <div class="stat-card__top"><span class="stat-card__label">Pending</span><span class="stat-card__icon">@SvgIcons.Icon("clock")</span></div>
+                <span class="stat-card__value">@Model.PendingApplications</span>
+                <span class="stat-card__foot">Waiting to be reviewed</span>
+            </div>
+            <div class="stat-card">
+                <div class="stat-card__top"><span class="stat-card__label">Shortlisted</span><span class="stat-card__icon">@SvgIcons.Icon("star")</span></div>
+                <span class="stat-card__value">@Model.ShortlistedApplications</span>
+                <span class="stat-card__foot">Employers want to talk</span>
+            </div>
+            <div class="stat-card stat-card--accent">
+                <div class="stat-card__top"><span class="stat-card__label">Accepted</span><span class="stat-card__icon">@SvgIcons.Icon("check-circle")</span></div>
+                <span class="stat-card__value">@Model.AcceptedApplications</span>
+                <span class="stat-card__foot">@Model.RejectedApplications not successful</span>
+            </div>
+        </div>
+
+        <div class="dash-grid">
+            <div class="dash-stack">
+                <div class="panel">
+                    <div class="panel__head">
+                        <div>
+                            <h2>Your applications</h2>
+                            <p>The latest updates from employers</p>
+                        </div>
+                        <a asp-controller="Applications" asp-action="MyApplications">View all</a>
+                    </div>
+
+                    @if (Model.Applications.Count == 0)
+                    {
+                        <div class="panel__body">
+                            <div class="empty-state" style="padding: 36px 20px;">
+                                <span class="empty-state__icon">@SvgIcons.Icon("document")</span>
+                                <h2>No applications yet</h2>
+                                <p>Find a role that fits and send your first application. It only takes a few minutes.</p>
+                                <a class="btn btn--primary" asp-controller="Jobs" asp-action="Index">Browse vacancies</a>
+                            </div>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="app-list">
+                            @foreach (var application in Model.Applications.Take(5))
+                            {
+                                <div class="app-row">
+                                    <span class="company-logo company-logo--t@(application.CompanyName.AvatarTone())" aria-hidden="true">@application.CompanyName.Initials()</span>
+                                    <div class="app-row__body">
+                                        <p class="app-row__title">
+                                            <a asp-controller="Jobs" asp-action="Details" asp-route-id="@application.JobId">@application.JobTitle</a>
+                                        </p>
+                                        <div class="app-row__meta">
+                                            <span>@application.CompanyName</span>
+                                            <span class="dot"></span>
+                                            <span>Applied @application.AppliedAt.ToString("dd MMM")</span>
+                                        </div>
+                                    </div>
+                                    <div class="app-row__aside">
+                                        <partial name="_StatusBadge" model="application.Status" />
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    }
+                </div>
+
+                <div class="panel">
+                    <div class="panel__head">
+                        <div>
+                            <h2>Recommended for you</h2>
+                            <p>Open roles you have not applied to yet</p>
+                        </div>
+                        <a asp-controller="Jobs" asp-action="Index">Browse all</a>
+                    </div>
+
+                    @if (Model.RecommendedJobs.Count == 0)
+                    {
+                        <div class="panel__body">
+                            <p class="muted" style="margin: 0;">You have applied to every current match. New roles appear here as companies publish them.</p>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="job-mini-list">
+                            @foreach (var job in Model.RecommendedJobs)
+                            {
+                                var companyName = job.Company?.GetDisplayName() ?? "Company";
+                                <div class="job-mini">
+                                    <span class="company-logo company-logo--t@(companyName.AvatarTone())" aria-hidden="true">@companyName.Initials()</span>
+                                    <div class="job-mini__body">
+                                        <p class="job-mini__title">
+                                            <a asp-controller="Jobs" asp-action="Details" asp-route-id="@job.Id">@job.Title</a>
+                                        </p>
+                                        <div class="job-mini__meta">
+                                            <span>@companyName</span>
+                                            <span class="dot"></span>
+                                            <span>@job.Location</span>
+                                            <span class="dot"></span>
+                                            <span>@job.SalarySummary()</span>
+                                        </div>
+                                    </div>
+                                    <div class="job-mini__count">
+                                        <a asp-controller="Jobs" asp-action="Details" asp-route-id="@job.Id">View →</a>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <div class="dash-stack">
+                <div class="panel">
+                    <div class="panel__head">
+                        <h2>Your profile</h2>
+                    </div>
+                    <div class="panel__body">
+                        <div class="company-card__head">
+                            <span class="avatar avatar--lg avatar--t@(name.AvatarTone())" aria-hidden="true">@name.Initials()</span>
+                            <div>
+                                <strong>@name</strong>
+                                <span>@seeker.Email</span>
+                            </div>
+                        </div>
+
+                        @if (!string.IsNullOrWhiteSpace(seeker.Bio))
+                        {
+                            <p style="font-size: 0.85rem; color: var(--muted);">@seeker.Bio</p>
+                        }
+
+                        @if (!string.IsNullOrWhiteSpace(seeker.Skills))
+                        {
+                            <h3 style="font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); margin-top: 16px;">Skills</h3>
+                            <div class="chip-row">
+                                @foreach (var skill in seeker.Skills.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).Take(8))
+                                {
+                                    <span class="badge badge--teal">@skill</span>
+                                }
+                            </div>
+                        }
+
+                        <ul class="company-card__list mt-3">
+                            <li>@SvgIcons.Icon("calendar") Joined @seeker.CreatedAt.ToString("MMM yyyy")</li>
+                            <li>@SvgIcons.Icon("check-circle") Account @(seeker.IsActive ? "active" : "inactive")</li>
+                            @if (seeker.LastLoginAt.HasValue)
+                            {
+                                <li>@SvgIcons.Icon("clock") Last signed in @seeker.LastLoginAt.Value.TimeAgo()</li>
+                            }
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="panel">
+                    <div class="panel__head">
+                        <h2>Application tips</h2>
+                    </div>
+                    <div class="panel__body">
+                        <div class="value-list" style="margin-top: 0;">
+                            <div class="value-item">
+                                <span class="value-item__icon">@SvgIcons.Icon("star")</span>
+                                <div>
+                                    <h3>Be specific</h3>
+                                    <p>Mention the role and one concrete reason you are a fit.</p>
+                                </div>
+                            </div>
+                            <div class="value-item">
+                                <span class="value-item__icon">@SvgIcons.Icon("document")</span>
+                                <div>
+                                    <h3>Keep your CV current</h3>
+                                    <p>Attach the version that best matches the advert.</p>
+                                </div>
+                            </div>
+                            <div class="value-item">
+                                <span class="value-item__icon">@SvgIcons.Icon("clock")</span>
+                                <div>
+                                    <h3>Apply early</h3>
+                                    <p>Employers often review applications before the deadline.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<div style="height: 64px;"></div>

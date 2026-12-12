@@ -1,0 +1,134 @@
+@model AdminUsersViewModel
+@{
+    ViewData["Title"] = "People";
+    var route = new Dictionary<string, string?>();
+    if (!string.IsNullOrWhiteSpace(Model.Search)) route["search"] = Model.Search;
+    if (!string.IsNullOrWhiteSpace(Model.AccountType)) route["accountType"] = Model.AccountType;
+    var pagination = PaginationViewModel.From(Model.Users, "Users", "Admin", route);
+}
+
+<section class="page-hero page-hero--compact">
+    <div class="container page-hero__inner">
+        <ol class="breadcrumb">
+            <li><a asp-controller="Dashboard" asp-action="Admin">Admin overview</a></li>
+            <li>People</li>
+        </ol>
+        <div class="row-between">
+            <div>
+                <span class="eyebrow">Account moderation</span>
+                <h1>People on the platform</h1>
+                <p>Search accounts, review their activity and deactivate anyone who should no longer have access.</p>
+            </div>
+            <a class="btn btn--outline" asp-controller="Admin" asp-action="Jobs">
+                @SvgIcons.Icon("briefcase", "icon--sm")
+                Moderate vacancies
+            </a>
+        </div>
+    </div>
+</section>
+
+<section class="section section--tight">
+    <div class="container">
+        <form class="toolbar" asp-controller="Admin" asp-action="Users" method="get" role="search">
+            <div class="toolbar__search">
+                @SvgIcons.Icon("search")
+                <input type="search" name="search" value="@Model.Search" placeholder="Search by name, email or company" aria-label="Search people" />
+            </div>
+
+            <div class="toolbar__group">
+                <label for="accountType" class="sr-only">Account type</label>
+                <select id="accountType" name="accountType" class="filter-select">
+                    <option value="">All account types</option>
+                    <option value="JobSeeker" selected="@(Model.AccountType == "JobSeeker")">Job seekers</option>
+                    <option value="Company" selected="@(Model.AccountType == "Company")">Companies</option>
+                    <option value="Admin" selected="@(Model.AccountType == "Admin")">Administrators</option>
+                    <option value="Inactive" selected="@(Model.AccountType == "Inactive")">Deactivated accounts</option>
+                </select>
+                <button type="submit" class="btn btn--primary btn--sm">Filter</button>
+                @if (!string.IsNullOrWhiteSpace(Model.Search) || !string.IsNullOrWhiteSpace(Model.AccountType))
+                {
+                    <a class="btn btn--ghost btn--sm" asp-controller="Admin" asp-action="Users">Clear</a>
+                }
+            </div>
+
+            <span class="toolbar__count">@Model.Users.TotalCount account@(Model.Users.TotalCount == 1 ? "" : "s")</span>
+        </form>
+
+        @if (Model.Users.Count == 0)
+        {
+            <div class="empty-state">
+                <span class="empty-state__icon">@SvgIcons.Icon("users")</span>
+                <h2>No accounts match that search</h2>
+                <p>Try a different name, email address or account type.</p>
+                <a class="btn btn--primary" asp-controller="Admin" asp-action="Users">Show every account</a>
+            </div>
+        }
+        else
+        {
+            <div class="panel">
+                <div class="table-wrap">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Account</th>
+                                <th>Type</th>
+                                <th>Status</th>
+                                <th>Joined</th>
+                                <th>Last sign-in</th>
+                                <th class="text-right">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var user in Model.Users)
+                            {
+                                <tr>
+                                    <td>
+                                        <div class="table-user">
+                                            <span class="avatar avatar--sm avatar--t@(user.DisplayName.AvatarTone())" aria-hidden="true">@user.DisplayName.Initials()</span>
+                                            <div>
+                                                <strong>@user.DisplayName</strong>
+                                                <span>@user.Email</span>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td><span class="badge badge--muted">@user.AccountType</span></td>
+                                    <td>
+                                        @if (user.IsActive)
+                                        {
+                                            <span class="badge badge--open">Active</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge badge--closed">Deactivated</span>
+                                        }
+                                    </td>
+                                    <td class="muted">@user.CreatedAt.ToString("dd MMM yyyy")</td>
+                                    <td class="muted">@(user.LastLoginAt?.ToString("dd MMM yyyy") ?? "Never")</td>
+                                    <td class="text-right">
+                                        @if (user.Id == Model.CurrentUserId)
+                                        {
+                                            <span class="badge badge--teal">You</span>
+                                        }
+                                        else
+                                        {
+                                            <form asp-controller="Admin" asp-action="ToggleUser" asp-route-id="@user.Id" method="post"
+                                                  data-confirm="@(user.IsActive ? $"Deactivate {user.DisplayName}? They will be signed out and unable to sign in again." : $"Reactivate {user.DisplayName}?")">
+                                                <button type="submit" class="btn @(user.IsActive ? "btn--ghost" : "btn--outline") btn--sm">
+                                                    @(user.IsActive ? "Deactivate" : "Reactivate")
+                                                </button>
+                                            </form>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <partial name="_Pager" model="pagination" />
+        }
+    </div>
+</section>
+
+<div style="height: 60px;"></div>
